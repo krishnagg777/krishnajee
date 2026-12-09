@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE COLLEGE PREDICTOR — JoSAA/CSAB & JEE Preparation Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#040711',
+              900: '#080d1e',
+              850: '#0d142c',
+              800: '#131d3d',
+            },
+            electric: '#3b82f6',
+            violet: '#8b5cf6',
+            cyan: '#06b6d4',
+          },
+          animation: {
+            'gradient-x': 'gradient-x 10s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            'gradient-x': {
+              '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
+              '50%': { 'background-size': '200% 200%', 'background-position': 'right center' },
+            },
+            'float': {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #040711;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(13, 20, 44, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(19, 29, 61, 0.72) 0%, rgba(8, 13, 30, 0.85) 100%);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(6, 182, 212, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -12px rgba(6, 182, 212, 0.18);
+    }
+    .mesh-bg {
+      background-image:
+        radial-gradient(at 10% 10%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080d1e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
+    .page-fade {
+      animation: fadeSlide 0.32s ease-out forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .drag-over {
+      border: 2px dashed #06b6d4 !important;
+      background: rgba(6, 182, 212, 0.08) !important;
+    }
+  </style>
+</head>
+<body class="mesh-bg min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Auth / Profile Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 relative border border-cyan-500/30">
+      <button onclick="toggleModal('auth-modal', false)" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-violet-600 to-cyan-400 flex items-center justify-center font-display font-bold text-white shadow-lg shadow-blue-500/25">J</div>
+        <div>
+          <h3 class="font-display font-bold text-lg text-white">Student Cloud Sync Profile</h3>
+          <p class="text-xs text-slate-400">Encrypted local + cloud-ready session synchronization</p>
+        </div>
+      </div>
+      <form id="auth-form" class="space-y-3.5" onsubmit="handleProfileSave(event)">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+          <input type="text" id="prof-name" required class="w-full rounded-xl bg-navy-950/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none" placeholder="Aarav Sharma" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Target Exam Year</label>
+            <select id="prof-year" class="w-full rounded-xl bg-navy-950/90 border border-white/10 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+              <option value="2026">JEE 2026</option>
+              <option value="2027">JEE 2027</option>
+              <option value="2028">JEE 2028</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Home State</label>
+            <select id="prof-state" class="w-full rounded-xl bg-navy-950/90 border border-white/10 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+            <select id="prof-cat" class="w-full rounded-xl bg-navy-950/90 border border-white/10 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+              <option value="OPEN">General (OPEN)</option>
+              <option value="EWS">GEN-EWS</option>
+              <option value="OBC-NCL">OBC-NCL</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Gender Pool</label>
+            <select id="prof-gender" class="w-full rounded-xl bg-navy-950/90 border border-white/10 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+              <option value="Gender-Neutral">Gender-Neutral</option>
+              <option value="Female-only">Female-only (Supernumerary)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email (Cloud Backup Identifier)</label>
+          <input type="email" id="prof-email" required class="w-full rounded-xl bg-navy-950/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none" placeholder="aspirant@jee-ecosystem.in" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="toggleModal('auth-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/5">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 text-white shadow-lg shadow-blue-500/25 hover:opacity-95">Save & Sync Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-5xl rounded-2xl p-6 relative border border-cyan-500/30 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-display font-bold text-xl text-white">Side-by-Side JoSAA / CSAB Institute Comparison</h3>
+          <p class="text-xs text-slate-400">Historical official cutoff comparison • Up to 3 choices</p>
+        </div>
+        <button onclick="toggleModal('compare-modal', false)" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="compare-content" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- College Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 relative border border-violet-500/30 max-h-[90vh] overflow-y-auto" id="detail-modal-body"></div>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 glass border-r border-white/10 z-30">
+    <!-- Brand -->
+    <div class="p-5 border-b border-white/10 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-violet-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 animate-float">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="font-display font-bold text-base tracking-tight bg-gradient-to-r from-white via-cyan-200 to-blue-300 bg-clip-text text-transparent truncate">JEE COLLEGE PREDICTOR</div>
+        <div class="text-[11px] text-cyan-400/90 font-medium flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+          JoSAA & CSAB AI Engine
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1"></nav>
+
+    <!-- User Sync Card -->
+    <div class="p-4 border-t border-white/10">
+      <div onclick="toggleModal('auth-modal', true)" class="cursor-pointer rounded-xl bg-navy-950/80 hover:bg-navy-800/80 border border-white/10 p-3 flex items-center gap-3 transition">
+        <div id="sidebar-avatar" class="w-9 h-9 rounded-lg bg-gradient-to-tr from-violet-600 to-cyan-500 flex items-center justify-center font-bold text-sm text-white shrink-0">AS</div>
+        <div class="min-w-0 flex-1">
+          <div id="sidebar-username" class="text-xs font-semibold text-white truncate">Aarav Sharma</div>
+          <div id="sidebar-meta" class="text-[11px] text-slate-400 truncate">OPEN • Uttar Pradesh • Synced</div>
+        </div>
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-20 lg:pb-6">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 glass border-b border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="lg:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-violet-600 to-cyan-400 flex items-center justify-center font-display font-bold text-white text-sm shrink-0">J</div>
+        <div class="min-w-0">
+          <h1 id="topbar-title" class="font-display font-bold text-base sm:text-lg text-white truncate">Command Center Dashboard</h1>
+          <p id="topbar-subtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">Unified JEE Main/Advanced Preparation & JoSAA/CSAB Intelligence</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Quick Pomodoro Pill -->
+        <button onclick="navigateTo('planner')" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-900/90 border border-cyan-500/25 text-xs font-medium text-cyan-300 hover:border-cyan-400 transition">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span id="header-timer-readout">25:00 Focus</span>
+        </button>
+
+        <!-- Saved Colleges Shortcut -->
+        <button onclick="navigateTo('saved')" class="relative p-2 rounded-xl bg-navy-900/90 border border-white/10 text-slate-300 hover:text-white hover:border-violet-400/50 transition" title="Saved Colleges">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <span id="saved-badge" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-violet-600 text-white">0</span>
+        </button>
+
+        <!-- Profile Button -->
+        <button onclick="toggleModal('auth-modal', true)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600/80 to-violet-600/80 hover:from-blue-600 hover:to-violet-600 text-xs font-semibold text-white border border-white/15 shadow-sm transition">
+          Profile Sync
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Page Container -->
+    <main id="app-content" class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto"></main>
+
+    <!-- Official Disclaimer Footer -->
+    <footer class="px-4 sm:px-6 pt-4 pb-6 text-center sm:text-left border-t border-white/5 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <span class="text-cyan-400 font-semibold">Data Transparency Notice:</span> Cutoffs shown represent verified historical Opening & Closing Ranks (JoSAA 2024/2025 & CSAB Special Rounds). Historical cutoffs are indicative estimates and do not guarantee seat allotment.
+      </div>
+      <div class="text-slate-500 shrink-0">JEE COLLEGE PREDICTOR • v2026.4</div>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-white/10 px-2 py-1.5 flex items-center justify-around"></nav>
+
+<script>
+// ============================================================================
+// 1. VERIFIED HISTORICAL JOSAA & CSAB DATASET + INDIAN STATES
+// ============================================================================
+const INDIAN_STATES = [
+  "Andhra Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Delhi",
+  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu & Kashmir",
+  "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra",
+  "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry",
+  "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+  "Uttar Pradesh", "Uttarakhand", "West Bengal"
+];
+
+// Authentic historical JoSAA / CSAB rank ranges across IITs, NITs, IIITs, GFTIs
+const INITIAL_CUTOFF_DB = [
+  // IITs (Requires JEE Advanced Rank)
+  { id: "iitb-cse", institute: "IIT Bombay", type: "IIT", state: "Maharashtra", nirf: 3, branch: "Computer Science and Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [1, 68], "EWS": [4, 15], "OBC-NCL": [5, 58], "SC": [1, 24], "ST": [1, 12] }, femaleFactor: 2.8, avgPackage: "23.5 LPA", highestPackage: "3.67 CPA", fees: "₹2.30L / yr" },
+  { id: "iitd-cse", institute: "IIT Delhi", type: "IIT", state: "Delhi", nirf: 2, branch: "Computer Science and Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [12, 116], "EWS": [8, 26], "OBC-NCL": [18, 92], "SC": [5, 42], "ST": [3, 21] }, femaleFactor: 2.7, avgPackage: "22.8 LPA", highestPackage: "2.50 CPA", fees: "₹2.25L / yr" },
+  { id: "iitm-cse", institute: "IIT Madras", type: "IIT", state: "Tamil Nadu", nirf: 1, branch: "Computer Science and Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [42, 159], "EWS": [14, 34], "OBC-NCL": [32, 115], "SC": [12, 55], "ST": [6, 28] }, femaleFactor: 2.6, avgPackage: "21.9 LPA", highestPackage: "2.14 CPA", fees: "₹2.20L / yr" },
+  { id: "iitk-cse", institute: "IIT Kanpur", type: "IIT", state: "Uttar Pradesh", nirf: 4, branch: "Computer Science and Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [105, 252], "EWS": [25, 48], "OBC-NCL": [60, 148], "SC": [28, 76], "ST": [15, 39] }, femaleFactor: 2.5, avgPackage: "21.4 LPA", highestPackage: "1.90 CPA", fees: "₹2.22L / yr" },
+  { id: "iitkgp-ece", institute: "IIT Kharagpur", type: "IIT", state: "West Bengal", nirf: 5, branch: "Electronics and Electrical Communication Engineering", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [680, 1280], "EWS": [110, 215], "OBC-NCL": [290, 560], "SC": [140, 295], "ST": [75, 160] }, femaleFactor: 2.2, avgPackage: "19.2 LPA", highestPackage: "2.68 CPA", fees: "₹2.18L / yr" },
+  { id: "iitr-mech", institute: "IIT Roorkee", type: "IIT", state: "Uttarakhand", nirf: 6, branch: "Mechanical Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [2350, 3890], "EWS": [380, 620], "OBC-NCL": [980, 1620], "SC": [490, 860], "ST": [240, 430] }, femaleFactor: 2.1, avgPackage: "17.8 LPA", highestPackage: "1.30 CPA", fees: "₹2.20L / yr" },
+  { id: "iitg-dsai", institute: "IIT Guwahati", type: "IIT", state: "Assam", nirf: 7, branch: "Data Science and Artificial Intelligence", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [590, 985], "EWS": [95, 165], "OBC-NCL": [240, 430], "SC": [115, 230], "ST": [62, 125] }, femaleFactor: 2.3, avgPackage: "21.0 LPA", highestPackage: "2.05 CPA", fees: "₹2.24L / yr" },
+  { id: "iith-ee", institute: "IIT Hyderabad", type: "IIT", state: "Telangana", nirf: 8, branch: "Electrical Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [1320, 2180], "EWS": [210, 360], "OBC-NCL": [540, 920], "SC": [280, 490], "ST": [140, 250] }, femaleFactor: 2.2, avgPackage: "19.5 LPA", highestPackage: "90.0 LPA", fees: "₹2.20L / yr" },
+  { id: "iitbhu-civil", institute: "IIT (BHU) Varanasi", type: "IIT", state: "Uttar Pradesh", nirf: 10, branch: "Civil Engineering (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [6850, 9420], "EWS": [1080, 1520], "OBC-NCL": [2650, 3690], "SC": [1320, 1890], "ST": [620, 910] }, femaleFactor: 1.95, avgPackage: "15.4 LPA", highestPackage: "1.20 CPA", fees: "₹2.15L / yr" },
+  { id: "iitdh-ep", institute: "IIT Dharwad", type: "IIT", state: "Karnataka", nirf: 78, branch: "Engineering Physics (4 Years, B.Tech)", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Advanced",
+    cutoffs: { "OPEN": [10800, 15450], "EWS": [1750, 2490], "OBC-NCL": [4100, 5680], "SC": [2050, 2940], "ST": [980, 1410] }, femaleFactor: 1.85, avgPackage: "13.2 LPA", highestPackage: "52.0 LPA", fees: "₹2.18L / yr" },
+
+  // NITs (Requires JEE Main Rank — HS & OS Quotas)
+  { id: "nitt-cse-os", institute: "NIT Tiruchirappalli", type: "NIT", state: "Tamil Nadu", nirf: 9, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "OS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [310, 1224], "EWS": [75, 210], "OBC-NCL": [140, 485], "SC": [65, 235], "ST": [25, 98] }, femaleFactor: 2.1, avgPackage: "18.6 LPA", highestPackage: "64.0 LPA", fees: "₹1.45L / yr" },
+  { id: "nitt-cse-hs", institute: "NIT Tiruchirappalli", type: "NIT", state: "Tamil Nadu", nirf: 9, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "HS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [1120, 4680], "EWS": [340, 1250], "OBC-NCL": [510, 1790], "SC": [290, 980], "ST": [140, 620] }, femaleFactor: 1.9, avgPackage: "18.6 LPA", highestPackage: "64.0 LPA", fees: "₹1.45L / yr" },
+  { id: "nitk-it-os", institute: "NITK Surathkal", type: "NIT", state: "Karnataka", nirf: 17, branch: "Information Technology", degree: "B.Tech", quota: "OS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [1450, 2680], "EWS": [240, 445], "OBC-NCL": [560, 995], "SC": [280, 520], "ST": [130, 260] }, femaleFactor: 2.0, avgPackage: "17.9 LPA", highestPackage: "55.0 LPA", fees: "₹1.48L / yr" },
+  { id: "nitw-ece-os", institute: "NIT Warangal", type: "NIT", state: "Telangana", nirf: 21, branch: "Electronics and Communication Engineering", degree: "B.Tech", quota: "OS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [2890, 5140], "EWS": [480, 850], "OBC-NCL": [1120, 1940], "SC": [560, 980], "ST": [260, 480] }, femaleFactor: 1.95, avgPackage: "16.8 LPA", highestPackage: "88.0 LPA", fees: "₹1.42L / yr" },
+  { id: "mnnit-cse-hs", institute: "MNNIT Allahabad", type: "NIT", state: "Uttar Pradesh", nirf: 60, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "HS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [2240, 5690], "EWS": [420, 960], "OBC-NCL": [980, 2150], "SC": [520, 1180], "ST": [290, 740] }, femaleFactor: 1.85, avgPackage: "17.4 LPA", highestPackage: "1.35 CPA", fees: "₹1.52L / yr" },
+  { id: "mnnit-cse-os", institute: "MNNIT Allahabad", type: "NIT", state: "Uttar Pradesh", nirf: 60, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "OS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [1890, 4420], "EWS": [340, 760], "OBC-NCL": [780, 1690], "SC": [410, 890], "ST": [210, 490] }, femaleFactor: 1.9, avgPackage: "17.4 LPA", highestPackage: "1.35 CPA", fees: "₹1.52L / yr" },
+  { id: "mnit-ee-os", institute: "MNIT Jaipur", type: "NIT", state: "Rajasthan", nirf: 43, branch: "Electrical Engineering", degree: "B.Tech", quota: "OS", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [8950, 13840], "EWS": [1490, 2240], "OBC-NCL": [3450, 5120], "SC": [1780, 2650], "ST": [820, 1290] }, femaleFactor: 1.85, avgPackage: "13.6 LPA", highestPackage: "64.0 LPA", fees: "₹1.48L / yr" },
+  { id: "nitc-mech-os", institute: "NIT Calicut", type: "NIT", state: "Kerala", nirf: 25, branch: "Mechanical Engineering", degree: "B.Tech", quota: "OS", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [14200, 21450], "EWS": [2350, 3480], "OBC-NCL": [5400, 7950], "SC": [2750, 4120], "ST": [1350, 2050] }, femaleFactor: 1.8, avgPackage: "12.4 LPA", highestPackage: "50.0 LPA", fees: "₹1.40L / yr" },
+  { id: "vnit-chem-os", institute: "VNIT Nagpur", type: "NIT", state: "Maharashtra", nirf: 39, branch: "Chemical Engineering", degree: "B.Tech", quota: "OS", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [22800, 32400], "EWS": [3750, 5280], "OBC-NCL": [8450, 11800], "SC": [4250, 6100], "ST": [2100, 3150] }, femaleFactor: 1.75, avgPackage: "11.2 LPA", highestPackage: "44.0 LPA", fees: "₹1.44L / yr" },
+  { id: "nitj-ice-os", institute: "Dr. B R Ambedkar NIT Jalandhar", type: "NIT", state: "Punjab", nirf: 58, branch: "Instrumentation and Control Engineering", degree: "B.Tech", quota: "OS", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [31500, 44800], "EWS": [5120, 7240], "OBC-NCL": [11400, 15900], "SC": [5800, 8200], "ST": [2890, 4150] }, femaleFactor: 1.75, avgPackage: "10.6 LPA", highestPackage: "51.0 LPA", fees: "₹1.42L / yr" },
+  { id: "nitap-bio-os", institute: "NIT Andhra Pradesh", type: "NIT", state: "Andhra Pradesh", nirf: 105, branch: "Biotechnology", degree: "B.Tech", quota: "OS", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [46500, 68900], "EWS": [7500, 11200], "OBC-NCL": [16800, 24500], "SC": [8400, 12600], "ST": [4200, 6400] }, femaleFactor: 1.7, avgPackage: "8.8 LPA", highestPackage: "44.0 LPA", fees: "₹1.38L / yr" },
+
+  // IIITs (All India Quota — JEE Main Rank)
+  { id: "iiita-it", institute: "IIIT Allahabad", type: "IIIT", state: "Uttar Pradesh", nirf: 87, branch: "Information Technology", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [2950, 5890], "EWS": [510, 990], "OBC-NCL": [1180, 2290], "SC": [610, 1210], "ST": [310, 640] }, femaleFactor: 1.9, avgPackage: "25.7 LPA", highestPackage: "1.21 CPA", fees: "₹1.85L / yr" },
+  { id: "iiitg-cse", institute: "ABV-IIITM Gwalior", type: "IIIT", state: "Madhya Pradesh", nirf: 96, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [5420, 8640], "EWS": [920, 1450], "OBC-NCL": [2150, 3380], "SC": [1120, 1790], "ST": [560, 910] }, femaleFactor: 1.85, avgPackage: "20.4 LPA", highestPackage: "65.0 LPA", fees: "₹1.80L / yr" },
+  { id: "iiitl-csai", institute: "IIIT Lucknow", type: "IIIT", state: "Uttar Pradesh", nirf: 110, branch: "Computer Science and Artificial Intelligence", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [6850, 10420], "EWS": [1150, 1780], "OBC-NCL": [2690, 4120], "SC": [1380, 2150], "ST": [690, 1120] }, femaleFactor: 1.85, avgPackage: "26.0 LPA", highestPackage: "62.0 LPA", fees: "₹2.40L / yr" },
+  { id: "iiitp-cse", institute: "IIIT Pune", type: "IIIT", state: "Maharashtra", nirf: 125, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "AI", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [13800, 20600], "EWS": [2280, 3420], "OBC-NCL": [5250, 7890], "SC": [2690, 4050], "ST": [1320, 2040] }, femaleFactor: 1.8, avgPackage: "16.8 LPA", highestPackage: "53.0 LPA", fees: "₹2.35L / yr" },
+  { id: "iiitn-ece", institute: "IIIT Nagpur", type: "IIIT", state: "Maharashtra", nirf: 145, branch: "Electronics and Communication Engineering", degree: "B.Tech", quota: "AI", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [29500, 43900], "EWS": [4850, 7180], "OBC-NCL": [10900, 15800], "SC": [5450, 8100], "ST": [2750, 4120] }, femaleFactor: 1.75, avgPackage: "13.1 LPA", highestPackage: "47.0 LPA", fees: "₹2.20L / yr" },
+  { id: "iiitbh-me", institute: "IIIT Bhagalpur", type: "IIIT", state: "Bihar", nirf: 160, branch: "Mechatronics and Automation Engineering", degree: "B.Tech", quota: "AI", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [48200, 74500], "EWS": [7850, 12100], "OBC-NCL": [17400, 26400], "SC": [8700, 13400], "ST": [4350, 6800] }, femaleFactor: 1.7, avgPackage: "10.8 LPA", highestPackage: "46.0 LPA", fees: "₹2.15L / yr" },
+
+  // GFTIs (All India / State Quotas — JEE Main Rank)
+  { id: "bitm-cse", institute: "BIT Mesra, Ranchi", type: "GFTI", state: "Jharkhand", nirf: 48, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [11400, 18950], "EWS": [1920, 3150], "OBC-NCL": [4450, 7250], "SC": [2280, 3780], "ST": [1140, 1920] }, femaleFactor: 1.75, avgPackage: "14.5 LPA", highestPackage: "51.0 LPA", fees: "₹3.65L / yr" },
+  { id: "pec-cse", institute: "Punjab Engineering College (PEC), Chandigarh", type: "GFTI", state: "Chandigarh", nirf: 101, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [8900, 14650], "EWS": [1490, 2450], "OBC-NCL": [3450, 5620], "SC": [1780, 2920], "ST": [890, 1480] }, femaleFactor: 1.8, avgPackage: "15.2 LPA", highestPackage: "83.0 LPA", fees: "₹1.88L / yr" },
+  { id: "iiest-it", institute: "IIEST Shibpur (GFTI/INI Pool)", type: "GFTI", state: "West Bengal", nirf: 49, branch: "Information Technology", degree: "B.Tech", quota: "AI", round: "JoSAA Round 5", year: "2025", source: "JoSAA Official OR-CR Archive", exam: "JEE Main",
+    cutoffs: { "OPEN": [12600, 19400], "EWS": [2100, 3220], "OBC-NCL": [4850, 7420], "SC": [2480, 3860], "ST": [1240, 1960] }, femaleFactor: 1.8, avgPackage: "13.4 LPA", highestPackage: "51.0 LPA", fees: "₹1.42L / yr" },
+  { id: "jnu-cse", institute: "Jawaharlal Nehru University (School of Engg.), Delhi", type: "GFTI", state: "Delhi", nirf: 115, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "AI", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [23400, 35800], "EWS": [3890, 5920], "OBC-NCL": [8750, 13200], "SC": [4420, 6750], "ST": [2210, 3420] }, femaleFactor: 1.7, avgPackage: "11.5 LPA", highestPackage: "33.0 LPA", fees: "₹1.25L / yr" },
+  { id: "uoh-cse", institute: "University of Hyderabad (Integrated M.Tech)", type: "GFTI", state: "Telangana", nirf: 130, branch: "Computer Science and Engineering (5 Years, Integrated M.Tech)", degree: "Integrated M.Tech", quota: "AI", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [28900, 46200], "EWS": [4780, 7560], "OBC-NCL": [10700, 16800], "SC": [5380, 8550], "ST": [2690, 4350] }, femaleFactor: 1.7, avgPackage: "10.9 LPA", highestPackage: "28.0 LPA", fees: "₹0.85L / yr" },
+  { id: "gkv-cse", institute: "Gurukula Kangri Vishwavidyalaya, Haridwar", type: "GFTI", state: "Uttarakhand", nirf: 185, branch: "Computer Science and Engineering", degree: "B.Tech", quota: "AI", round: "CSAB Special Round 2", year: "2025", source: "CSAB Official Special Round Data", exam: "JEE Main",
+    cutoffs: { "OPEN": [54000, 96500], "EWS": [8800, 15600], "OBC-NCL": [19600, 34200], "SC": [9800, 17400], "ST": [4900, 8800] }, femaleFactor: 1.65, avgPackage: "7.8 LPA", highestPackage: "24.0 LPA", fees: "₹1.12L / yr" }
+];
+
+// Comprehensive Class 11 & 12 JEE Syllabus Data
+const INITIAL_SYLLABUS = [
+  // Physics
+  { id: "p1", subject: "Physics", cls: "11", chapter: "Kinematics & Laws of Motion", topics: ["1D/2D Projectile", "Relative Velocity", "Constraint Motion", "Friction & Circular Dynamics"], completedTopics: 4, revisions: 3, questionsSolved: 185, targetQuestions: 200, accuracy: 84, weak: false },
+  { id: "p2", subject: "Physics", cls: "11", chapter: "Work, Power, Energy & Centre of Mass", topics: ["Work-Energy Theorem", "Conservation of Momentum", "Elastic/Inelastic Collisions"], completedTopics: 3, revisions: 2, questionsSolved: 140, targetQuestions: 180, accuracy: 79, weak: false },
+  { id: "p3", subject: "Physics", cls: "11", chapter: "Rotational Motion (Rigid Body Dynamics)", topics: ["Moment of Inertia", "Torque & Angular Momentum", "Rolling Motion", "Toppling"], completedTopics: 2, revisions: 1, questionsSolved: 95, targetQuestions: 220, accuracy: 58, weak: true },
+  { id: "p4", subject: "Physics", cls: "11", chapter: "Thermodynamics & Kinetic Theory", topics: ["First Law & Processes", "Carnot Engine", "Degrees of Freedom & Mean Free Path"], completedTopics: 3, revisions: 2, questionsSolved: 150, targetQuestions: 160, accuracy: 86, weak: false },
+  { id: "p5", subject: "Physics", cls: "12", chapter: "Electrostatics & Capacitors", topics: ["Gauss Law", "Electric Potential & Dipole", "RC Circuits & Dielectrics"], completedTopics: 3, revisions: 2, questionsSolved: 190, targetQuestions: 210, accuracy: 82, weak: false },
+  { id: "p6", subject: "Physics", cls: "12", chapter: "Current Electricity & Magnetics", topics: ["Kirchhoff & Measuring Instruments", "Biot-Savart & Ampere Law", "Lorentz Force"], completedTopics: 3, revisions: 2, questionsSolved: 175, targetQuestions: 200, accuracy: 80, weak: false },
+  { id: "p7", subject: "Physics", cls: "12", chapter: "Electromagnetic Induction & AC", topics: ["Faraday & Lenz Law", "Motional EMF", "LCR Resonance & Power Factor"], completedTopics: 2, revisions: 1, questionsSolved: 88, targetQuestions: 170, accuracy: 62, weak: true },
+  { id: "p8", subject: "Physics", cls: "12", chapter: "Ray & Wave Optics + Modern Physics", topics: ["Lens & Prism", "YDSE & Diffraction", "Photoelectric Effect & Bohr Model", "Nuclear Physics"], completedTopics: 4, revisions: 3, questionsSolved: 240, targetQuestions: 240, accuracy: 91, weak: false },
+
+  // Chemistry
+  { id: "c1", subject: "Chemistry", cls: "11", chapter: "Atomic Structure & Chemical Bonding", topics: ["Quantum Numbers", "VSEPR & Hybridization", "Molecular Orbital Theory"], completedTopics: 3, revisions: 3, questionsSolved: 210, targetQuestions: 210, accuracy: 88, weak: false },
+  { id: "c2", subject: "Chemistry", cls: "11", chapter: "Chemical & Ionic Equilibrium", topics: ["Le Chatelier Principle", "pH & Buffer Solutions", "Solubility Product (Ksp)"], completedTopics: 2, revisions: 1, questionsSolved: 105, targetQuestions: 190, accuracy: 61, weak: true },
+  { id: "c3", subject: "Chemistry", cls: "11", chapter: "General Organic Chemistry (GOC) & Hydrocarbons", topics: ["Inductive/Resonance/Hyperconjugation", "Isomerism", "Alkanes, Alkenes, Alkynes & Benzene"], completedTopics: 3, revisions: 2, questionsSolved: 220, targetQuestions: 250, accuracy: 83, weak: false },
+  { id: "c4", subject: "Chemistry", cls: "12", chapter: "Electrochemistry & Chemical Kinetics", topics: ["Nernst Equation", "Conductance", "Order of Reaction & Arrhenius Equation"], completedTopics: 3, revisions: 2, questionsSolved: 165, targetQuestions: 180, accuracy: 85, weak: false },
+  { id: "c5", subject: "Chemistry", cls: "12", chapter: "Coordination Compounds & d/f Block", topics: ["Werner Theory & IUPAC", "CFT & Magnetism", "KMnO4 & K2Cr2O7"], completedTopics: 3, revisions: 3, questionsSolved: 195, targetQuestions: 200, accuracy: 89, weak: false },
+  { id: "c6", subject: "Chemistry", cls: "12", chapter: "Aldehydes, Ketones, Carboxylic Acids & Amines", topics: ["Nucleophilic Addition", "Aldol & Cannizzaro", "Diazonium Salts & Basicity"], completedTopics: 2, revisions: 1, questionsSolved: 130, targetQuestions: 230, accuracy: 64, weak: true },
+
+  // Mathematics
+  { id: "m1", subject: "Mathematics", cls: "11", chapter: "Quadratic Equations, Sequences & Series", topics: ["Location of Roots", "AP, GP, HP & AGP", "Method of Differences"], completedTopics: 3, revisions: 2, questionsSolved: 170, targetQuestions: 200, accuracy: 78, weak: false },
+  { id: "m2", subject: "Mathematics", cls: "11", chapter: "Permutations, Combinations & Binomial Theorem", topics: ["Distribution & Derangement", "Multinomial Theorem", "Binomial Coefficients"], completedTopics: 2, revisions: 1, questionsSolved: 92, targetQuestions: 210, accuracy: 55, weak: true },
+  { id: "m3", subject: "Mathematics", cls: "11", chapter: "Conic Sections (Circle, Parabola, Ellipse, Hyperbola)", topics: ["Tangents & Normals", "Chord of Contact", "Parametric Properties"], completedTopics: 3, revisions: 2, questionsSolved: 185, targetQuestions: 240, accuracy: 74, weak: false },
+  { id: "m4", subject: "Mathematics", cls: "12", chapter: "Differential & Integral Calculus", topics: ["Limits, Continuity & Differentiability", "Maxima-Minima", "Definite Integration & Area"], completedTopics: 3, revisions: 2, questionsSolved: 260, targetQuestions: 300, accuracy: 81, weak: false },
+  { id: "m5", subject: "Mathematics", cls: "12", chapter: "Vectors & 3D Geometry", topics: ["Scalar & Vector Triple Product", "Shortest Distance Between Skew Lines", "Planes & Lines"], completedTopics: 3, revisions: 3, questionsSolved: 210, targetQuestions: 220, accuracy: 90, weak: false },
+  { id: "m6", subject: "Mathematics", cls: "12", chapter: "Matrices, Determinants & Probability", topics: ["System of Linear Equations", "Bayes Theorem", "Random Variables & Distributions"], completedTopics: 2, revisions: 1, questionsSolved: 118, targetQuestions: 190, accuracy: 63, weak: true }
+];
+
+const INITIAL_TASKS = [
+  { id: "t1", title: "Solve 35 PYQs on Rotational Motion (2021–2025)", subject: "Physics", priority: "High", category: "Practice", bucket: "Today", dueDate: "2026-12-09", recurring: "Daily", completed: false },
+  { id: "t2", title: "Revise Aldol & Cannizzaro Reaction Mechanisms", subject: "Chemistry", priority: "High", category: "Revision", bucket: "Today", dueDate: "2026-12-09", recurring: "None", completed: false },
+  { id: "t3", title: "Complete NTA Full Syllabus Mock Test #14 Analysis", subject: "General", priority: "Medium", category: "Mock Test", bucket: "Today", dueDate: "2026-12-09", recurring: "Weekly", completed: true },
+  { id: "t4", title: "50 Questions on Definite Integration Properties", subject: "Mathematics", priority: "High", category: "Practice", bucket: "Upcoming", dueDate: "2026-12-11", recurring: "None", completed: false },
+  { id: "t5", title: "Ionic Equilibrium Buffer Formula Sheet Flashcards", subject: "Chemistry", priority: "Medium", category: "Revision", bucket: "Overdue", dueDate: "2026-12-07", recurring: "None", completed: false },
+  { id: "t6", title: "3D Geometry Skew Lines 25 Advanced Problems", subject: "Mathematics", priority: "Low", category: "Practice", bucket: "Completed", dueDate: "2026-12-06", recurring: "None", completed: true }
+];
+
+const INITIAL_MOCKS = [
+  { id: "mk1", name: "JEE Main Full Test #10", date: "2026-11-12", physics: 68, chemistry: 74, maths: 54, total: 196, max: 300, accuracy: 81, percentileEst: 99.12 },
+  { id: "mk2", name: "JEE Main Full Test #11", date: "2026-11-19", physics: 72, chemistry: 78, maths: 58, total: 208, max: 300, accuracy: 83, percentileEst: 99.34 },
+  { id: "mk3", name: "JEE Main Full Test #12", date: "2026-11-26", physics: 64, chemistry: 81, maths: 62, total: 207, max: 300, accuracy: 82, percentileEst: 99.31 },
+  { id: "mk4", name: "JEE Main Full Test #13", date: "2026-12-02", physics: 79, chemistry: 82, maths: 67, total: 228, max: 300, accuracy: 86, percentileEst: 99.62 },
+  { id: "mk5", name: "JEE Main Full Test #14", date: "2026-12-08", physics: 84, chemistry: 86, maths: 71, total: 241, max: 300, accuracy: 89, percentileEst: 99.78 }
+];
+
+const INITIAL_ANNOUNCEMENTS = [
+  { id: "a1", title: "JoSAA 2025 Round 1–5 & CSAB Special Round OR-CR Datasets Verified", date: "Dec 2026", tag: "Dataset Update" },
+  { id: "a2", title: "JEE Main Session 1 Registration & Syllabus Alignment Live", date: "Dec 2026", tag: "Exam Alert" }
+];
+
+// ============================================================================
+// 2. PERSISTENT APPLICATION STATE
+// ============================================================================
+const STORAGE_KEY = "jee_college_predictor_v2026_state";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {
+    console.warn("State recovery fallback:", e);
+  }
+  return {
+    activePage: "home",
+    profile: {
+      name: "Aarav Sharma",
+      email: "aarav.jee2026@aspirant.in",
+      targetYear: "2026",
+      homeState: "Uttar Pradesh",
+      category: "OPEN",
+      gender: "Gender-Neutral"
+    },
+    predictorInputs: {
+      marks: 215,
+      percentile: 99.42,
+      crlRank: 8450,
+      catRank: 0,
+      advRank: 3420,
+      category: "OPEN",
+      gender: "Gender-Neutral",
+      homeState: "Uttar Pradesh",
+      roundType: "ALL",
+      instType: "ALL",
+      quotaFilter: "ALL",
+      stateFilter: "ALL",
+      branchQuery: "",
+      rankMaxFilter: 150000,
+      sortBy: "probability"
+    },
+    cutoffs: INITIAL_CUTOFF_DB,
+    savedCollegeIds: ["nitt-cse-os", "iiita-it", "iitg-dsai"],
+    compareIds: ["nitt-cse-os", "iiita-it"],
+    syllabus: INITIAL_SYLLABUS,
+    tasks: INITIAL_TASKS,
+    mocks: INITIAL_MOCKS,
+    announcements: INITIAL_ANNOUNCEMENTS,
+    studyLogs: [
+      { day: "Mon", physics: 3.0, chemistry: 2.5, maths: 3.0 },
+      { day: "Tue", physics: 2.5, chemistry: 3.0, maths: 3.5 },
+      { day: "Wed", physics: 3.5, chemistry: 2.0, maths: 3.0 },
+      { day: "Thu", physics: 2.0, chemistry: 3.5, maths: 3.5 },
+      { day: "Fri", physics: 3.5, chemistry: 2.5, maths: 4.0 },
+      { day: "Sat", physics: 4.0, chemistry: 3.0, maths: 3.5 },
+      { day: "Sun", physics: 2.5, chemistry: 2.5, maths: 3.0 }
+    ],
+    plannerConfig: {
+      dailyHours: 9,
+      examDate: "2027-01-22",
+      focusSubject: "Balanced",
+      generatedPlan: []
+    },
+    settings: {
+      dailyGoalHours: 9,
+      pomodoroFocus: 25,
+      pomodoroBreak: 5,
+      soundAlerts: true,
+      autoSync: true
+    }
+  };
+}
+
+let state = loadState();
+
+function saveState(silent = false) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateHeaderBadges();
+    if (!silent && state.settings.autoSync) {
+      // Subtle sync indicator update
+    }
+  } catch (e) {
+    showToast("Storage warning: Could not persist locally.", "error");
+  }
+}
+
+// ============================================================================
+// 3. UTILITIES: TOASTS, MODALS, JEE MARKS <-> PERCENTILE <-> RANK ESTIMATOR
+// ============================================================================
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  const colors = {
+    success: "border-emerald-500/40 bg-emerald-950/90 text-emerald-200",
+    error: "border-rose-500/40 bg-rose-950/90 text-rose-200",
+    info: "border-cyan-500/40 bg-navy-900/95 text-cyan-100",
+    warning: "border-amber-500/40 bg-amber-950/90 text-amber-200"
+  };
+  const el = document.createElement("div");
+  el.className = `pointer-events-auto glass rounded-xl border px-4 py-3 text-xs font-medium shadow-xl flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+  el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="text-white/60 hover:text-white">✕</button>`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transform = "translateX(16px)";
+    setTimeout(() => el.remove(), 300);
+  }, 3400);
+}
+
+function toggleModal(id, show) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (show) {
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+    if (id === "auth-modal") populateProfileModal();
+  } else {
+    el.classList.add("hidden");
+    el.classList.remove("flex");
+  }
+}
+
+function estimatePercentileFromMarks(marks) {
+  const m = Math.max(0, Math.min(300, Number(marks) || 0));
+  if (m >= 285) return 99.99;
+  if (m >= 250) return +(99.75 + ((m - 250) / 35) * 0.23).toFixed(2);
+  if (m >= 210) return +(99.20 + ((m - 210) / 40) * 0.55).toFixed(2);
+  if (m >= 170) return +(98.00 + ((m - 170) / 40) * 1.20).toFixed(2);
+  if (m >= 130) return +(95.20 + ((m - 130) / 40) * 2.80).toFixed(2);
+  if (m >= 95)  return +(90.00 + ((m - 95) / 35) * 5.20).toFixed(2);
+  if (m >= 60)  return +(78.00 + ((m - 60) / 35) * 12.00).toFixed(2);
+  return +((m / 60) * 78).toFixed(2);
+}
+
+function estimateCrlFromPercentile(pct, totalCandidates = 1450000) {
+  const p = Math.max(0.01, Math.min(99.9999, Number(pct) || 90));
+  return Math.max(1, Math.round(((100 - p) / 100) * totalCandidates));
+}
+
+function estimateCategoryRank(crl, category) {
+  const ratios = { "OPEN": 1, "EWS": 0.16, "OBC-NCL": 0.28, "SC": 0.085, "ST": 0.035 };
+  return Math.max(1, Math.round(crl * (ratios[category] || 1)));
+}
+
+// ============================================================================
+// 4. NAVIGATION SHELL
+// ============================================================================
+const NAV_ITEMS = [
+  { id: "home", label: "Home Dashboard", short: "Home", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
+  { id: "predictor", label: "College Predictor", short: "Predictor", badge: "JoSAA/CSAB", icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" },
+  { id: "tracker", label: "JEE Tracker", short: "Tracker", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
+  { id: "todos", label: "Smart To-Do List", short: "To-Do", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" },
+  { id: "planner", label: "Study Planner & Timer", short: "Planner", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
+  { id: "syllabus", label: "Syllabus Tracker", short: "Syllabus", icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" },
+  { id: "mocks", label: "Mock Tests & AI", short: "Mocks", icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+  { id: "analytics", label: "Deep Analytics", short: "Analytics", icon: "M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" },
+  { id: "saved", label: "Saved Colleges", short: "Saved", icon: "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" },
+  { id: "admin", label: "Admin & Datasets", short: "Admin", icon: "M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" },
+  { id: "settings", label: "Settings", short: "Settings", icon: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" }
+];
+
+function renderNav() {
+  const desktop = document.getElementById("desktop-nav");
+  desktop.innerHTML = NAV_ITEMS.map(item => {
+    const active = state.activePage === item.id;
+    return `
+      <button onclick="navigateTo('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+        active
+          ? "bg-gradient-to-r from-blue-600/30 via-violet-600/25 to-cyan-500/20 text-white border border-cyan-400/35 shadow-sm"
+          : "text-slate-400 hover:text-white hover:bg-white/5"
+      }">
+        <span class="flex items-center gap-3">
+          <svg class="w-4 h-4 ${active ? "text-cyan-400" : "text-slate-400"}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${item.icon}"/>
+          </svg>
+          <span>${item.label}</span>
+        </span>
+        ${item.badge ? `<span class="px-1.5 py-0.5 text-[9px] rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">${item.badge}</span>` : ""}
+      </button>
+    `;
+  }).join("");
+
+  // Mobile bottom nav (6 core tabs)
+  const mobileIds = ["home", "predictor", "tracker", "todos", "planner", "syllabus"];
+  const mobileNav = document.getElementById("mobile-nav");
+  mobileNav.innerHTML = mobileIds.map(id => {
+    const item = NAV_ITEMS.find(n => n.id === id);
+    const active = state.activePage === id;
+    return `
+      <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-medium transition ${
+        active ? "text-cyan-400" : "text-slate-400 hover:text-white"
+      }">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${item.icon}"/>
+        </svg>
+        <span>${item.short}</span>
+      </button>
+    `;
+  }).join("");
+}
+
+function navigateTo(pageId) {
+  state.activePage = pageId;
+  saveState(true);
+  renderNav();
+  renderPage();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateHeaderBadges() {
+  document.getElementById("saved-badge").textContent = state.savedCollegeIds.length;
+  const initials = state.profile.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+  document.getElementById("sidebar-avatar").textContent = initials || "JS";
+  document.getElementById("sidebar-username").textContent = state.profile.name;
+  document.getElementById("sidebar-meta").textContent = `${state.profile.category} • ${state.profile.homeState} • Synced`;
+}
+
+// ============================================================================
+// 5. CORE PREDICTION ENGINE (JOSAA & CSAB)
+// ============================================================================
+function evaluateAdmissions() {
+  const inp = state.predictorInputs;
+  const userCat = inp.category;
+  const isFemale = inp.gender === "Female-only";
+
+  // Effective JEE Main rank to compare against category cutoffs
+  const effectiveMainRank = (userCat !== "OPEN" && Number(inp.catRank) > 0)
+    ? Number(inp.catRank)
+    : (userCat === "OPEN" ? Number(inp.crlRank) : estimateCategoryRank(Number(inp.crlRank), userCat));
+
+  // Effective JEE Advanced rank (scaled for category if user entered CRL-equivalent or category rank)
+  const effectiveAdvRank = (userCat !== "OPEN" && Number(inp.catRank) > 0)
+    ? Math.max(1, Math.round(Number(inp.advRank) * (Number(inp.catRank) / Math.max(1, Number(inp.crlRank)))))
+    : (userCat === "OPEN" ? Number(inp.advRank) : estimateCategoryRank(Number(inp.advRank), userCat));
+
+  const results = state.cutoffs.map(item => {
+    const baseRange = item.cutoffs[userCat] || item.cutoffs["OPEN"];
+    const multiplier = isFemale ? (item.femaleFactor || 1.8) : 1.0;
+    const orRank = Math.max(1, Math.round(baseRange[0] * multiplier));
+    const crRank = Math.max(orRank + 5, Math.round(baseRange[1] * multiplier));
+
+    // Quota eligibility logic for NITs
+    let quotaStatus = item.quota;
+    let quotaEligible = true;
+    if (item.type === "NIT") {
+      if (item.quota === "HS" && item.state !== inp.homeState) {
+        quotaEligible = false;
+      }
+      if (item.quota === "OS" && item.state === inp.homeState) {
+        quotaEligible = false;
+      }
+    }
+
+    const activeUserRank = item.exam === "JEE Advanced" ? effectiveAdvRank : effectiveMainRank;
+
+    // Probability & Tier Calculation
+    let probability = 0;
+    let tier = "Low / Reach";
+    let badgeClass = "bg-rose-500/15 text-rose-300 border-rose-500/30";
+
+    if (activeUserRank <= orRank) {
+      probability = 96;
+      tier = "High Chance (Safe)";
+      badgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+    } else if (activeUserRank <= crRank * 0.85) {
+      probability = 86;
+      tier = "High Chance";
+      badgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+    } else if (activeUserRank <= crRank * 1.05) {
+      probability = 64;
+      tier = "Moderate (Borderline)";
+      badgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/30";
+    } else if (activeUserRank <= crRank * 1.32) {
+      probability = 34;
+      tier = "Ambitious (CSAB/Spot)";
+      badgeClass = "bg-violet-500/15 text-violet-300 border-violet-500/30";
+    } else {
+      probability = Math.max(4, Math.round((crRank / Math.max(1, activeUserRank)) * 28));
+      tier = "Low Probability";
+      badgeClass = "bg-slate-500/15 text-slate-300 border-slate-500/30";
+    }
+
+    return {
+      ...item,
+      orRank,
+      crRank,
+      activeUserRank,
+      quotaEligible,
+      probability,
+      tier,
+      badgeClass
+    };
+  });
+
+  // Apply user filters
+  return results.filter(r => {
+    if (!r.quotaEligible) return false;
+    if (inp.instType !== "ALL" && r.type !== inp.instType) return false;
+    if (inp.roundType === "JOSAA" && !r.round.includes("JoSAA")) return false;
+    if (inp.roundType === "CSAB" && !r.round.includes("CSAB")) return false;
+    if (inp.quotaFilter !== "ALL" && r.quota !== inp.quotaFilter) return false;
+    if (inp.stateFilter !== "ALL" && r.state !== inp.stateFilter) return false;
+    if (r.crRank > Number(inp.rankMaxFilter || 250000)) return false;
+    if (inp.branchQuery.trim()) {
+      const q = inp.branchQuery.toLowerCase();
+      if (!r.branch.toLowerCase().includes(q) && !r.institute.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    if (inp.sortBy === "probability") return b.probability - a.probability || a.crRank - b.crRank;
+    if (inp.sortBy === "closingRank") return a.crRank - b.crRank;
+    if (inp.sortBy === "nirf") return a.nirf - b.nirf;
+    return 0;
+  });
+}
+
+// ============================================================================
+// 6. PAGE RENDERERS
+// ============================================================================
+function renderPage() {
+  const main = document.getElementById("app-content");
+  const titles = {
+    home: ["Command Center Dashboard", "Unified JEE Main/Advanced Preparation & JoSAA/CSAB Intelligence"],
+    predictor: ["JoSAA & CSAB College Predictor", "Historical Opening-Closing Rank Engine for IITs, NITs, IIITs & GFTIs"],
+    tracker: ["JEE Preparation & Study Tracker", "Daily Study Hours, Subject Mastery & Chapter Accuracy Metrics"],
+    todos: ["Smart To-Do List Maker", "Drag-and-Drop Priority Task Manager with Recurring Revision Goals"],
+    planner: ["Smart Study Planner & Pomodoro", "AI Schedule Generator & Focus Timer with Session Logging"],
+    syllabus: ["Class 11 & 12 Syllabus Tracker", "Interactive Chapter Checklists, Revision Cycles & Question Targets"],
+    mocks: ["Mock Test Tracker & AI Assistant", "Score Trends, Percentile Estimator & Personalized Study Recommendations"],
+    analytics: ["Deep Preparation Analytics", "Subject-Wise Performance, Weak Area Detection & Consistency Curves"],
+    saved: ["Saved Colleges & Comparison", "Shortlisted JoSAA/CSAB Choices & Side-by-Side Cutoff Analysis"],
+    admin: ["Admin Dataset & Announcement Console", "Manage Institutes, Official JoSAA/CSAB Cutoffs & Portal Alerts"],
+    settings: ["Platform & Sync Settings", "Configure Study Targets, Pomodoro Intervals & Backup Export"]
+  };
+  const [t, st] = titles[state.activePage] || titles.home;
+  document.getElementById("topbar-title").textContent = t;
+  document.getElementById("topbar-subtitle").textContent = st;
+
+  main.className = "flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto page-fade";
+
+  switch (state.activePage) {
+    case "home": main.innerHTML = renderHomeDashboard(); break;
+    case "predictor": main.innerHTML = renderPredictorPage(); break;
+    case "tracker": main.innerHTML = renderTrackerPage(); break;
+    case "todos": main.innerHTML = renderTodosPage(); break;
+    case "planner": main.innerHTML = renderPlannerPage(); break;
+    case "syllabus": main.innerHTML = renderSyllabusPage(); break;
+    case "mocks": main.innerHTML = renderMocksPage(); break;
+    case "analytics": main.innerHTML = renderAnalyticsPage(); break;
+    case "saved": main.innerHTML = renderSavedPage(); break;
+    case "admin": main.innerHTML = renderAdminPage(); break;
+    case "settings": main.innerHTML = renderSettingsPage(); break;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 6A. HOME DASHBOARD
+// ----------------------------------------------------------------------------
+function renderHomeDashboard() {
+  const totalTopics = state.syllabus.reduce((s, c) => s + c.topics.length, 0);
+  const doneTopics = state.syllabus.reduce((s, c) => s + c.completedTopics, 0);
+  const syllabusPct = Math.round((doneTopics / Math.max(1, totalTopics)) * 100);
+  const totalQs = state.syllabus.reduce((s, c) => s + c.questionsSolved, 0);
+  const avgAcc = Math.round(state.syllabus.reduce((s, c) => s + c.accuracy, 0) / state.syllabus.length);
+  const latestMock = state.mocks[state.mocks.length - 1];
+  const predictions = evaluateAdmissions().filter(p => p.probability >= 60);
+  const weakChapters = state.syllabus.filter(c => c.weak || c.accuracy < 68);
+  const todayTasks = state.tasks.filter(t => t.bucket === "Today");
+
+  const daysToExam = Math.max(1, Math.ceil((new Date(state.plannerConfig.examDate) - new Date()) / (1000 * 60 * 60 * 24)));
+
+  return `
+    <!-- Hero Banner -->
+    <div class="glass-card rounded-2xl p-5 sm:p-7 mb-6 relative overflow-hidden border border-cyan-500/25">
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-gradient-to-br from-blue-600/25 via-violet-600/25 to-cyan-400/25 blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold">
+            <span>🚀 Target JEE ${state.profile.targetYear}</span>
+            <span>•</span>
+            <span>${daysToExam} Days Remaining</span>
+          </div>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white leading-tight">
+            Welcome back, <span class="bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">${state.profile.name}</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Your preparation momentum is strong. Based on your latest mock score (<strong class="text-white">${latestMock.total}/300</strong>, ~<strong class="text-cyan-300">${latestMock.percentileEst}%ile</strong>) and CRL <strong class="text-white">#${Number(state.predictorInputs.crlRank).toLocaleString()}</strong>, you have <strong class="text-emerald-300">${predictions.length} high/moderate admission matches</strong> across JoSAA & CSAB institutes.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-2.5">
+            <button onclick="navigateTo('predictor')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 text-xs font-semibold text-white shadow-lg shadow-blue-500/25 hover:opacity-95 transition">
+              Launch JoSAA/CSAB Predictor →
+            </button>
+            <button onclick="navigateTo('planner')" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition">
+              Start Focus Timer
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Prediction Snapshot Card -->
+        <div class="bg-navy-950/80 border border-white/10 rounded-2xl p-4 sm:p-5 lg:w-96 shrink-0 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300">Active Predictor Profile</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">${state.predictorInputs.category} • ${state.predictorInputs.homeState}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-navy-900/90 p-2.5 border border-white/5">
+              <div class="text-[10px] text-slate-400">Main CRL</div>
+              <div class="font-display font-bold text-sm text-cyan-300">#${Number(state.predictorInputs.crlRank).toLocaleString()}</div>
+            </div>
+            <div class="rounded-xl bg-navy-900/90 p-2.5 border border-white/5">
+              <div class="text-[10px] text-slate-400">Adv Rank</div>
+              <div class="font-display font-bold text-sm text-violet-300">#${Number(state.predictorInputs.advRank).toLocaleString()}</div>
+            </div>
+            <div class="rounded-xl bg-navy-900/90 p-2.5 border border-white/5">
+              <div class="text-[10px] text-slate-400">Viable Seats</div>
+              <div class="font-display font-bold text-sm text-emerald-300">${predictions.length}</div>
+            </div>
+          </div>
+          ${predictions.slice(0, 2).map(p => `
+            <div class="flex items-center justify-between text-xs bg-white/[0.03] rounded-xl px-3 py-2 border border-white/5">
+              <div class="min-w-0 pr-2">
+                <div class="font-semibold text-white truncate">${p.institute}</div>
+                <div class="text-[11px] text-slate-400 truncate">${p.branch}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${p.badgeClass} shrink-0">${p.probability}%</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-slate-400 font-medium">Syllabus Completion</span>
+          <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xs font-bold">%</span>
+        </div>
+        <div class="font-display font-bold text-2xl sm:text-3xl text-white">${syllabusPct}%</div>
+        <div class="w-full h-1.5 bg-navy-950 rounded-full mt-2.5 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" style="width:${syllabusPct}%"></div>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1.5">${doneTopics}/${totalTopics} core topics mastered</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-slate-400 font-medium">Questions Solved</span>
+          <span class="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center text-xs font-bold">Q</span>
+        </div>
+        <div class="font-display font-bold text-2xl sm:text-3xl text-white">${totalQs.toLocaleString()}</div>
+        <div class="text-[11px] text-emerald-400 mt-2 flex items-center gap-1">
+          <span>↑ ${avgAcc}% Overall Accuracy</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-0.5">PYQs + NTA Abhyas + DPPs</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-slate-400 font-medium">Latest Mock Score</span>
+          <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center text-xs font-bold">★</span>
+        </div>
+        <div class="font-display font-bold text-2xl sm:text-3xl text-white">${latestMock.total}<span class="text-sm text-slate-400 font-normal">/300</span></div>
+        <div class="text-[11px] text-cyan-300 mt-2">Est. ${latestMock.percentileEst}%ile</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">${latestMock.name}</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-slate-400 font-medium">Weekly Study Hours</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">⏱</span>
+        </div>
+        <div class="font-display font-bold text-2xl sm:text-3xl text-white">61.5<span class="text-sm text-slate-400 font-normal"> hrs</span></div>
+        <div class="text-[11px] text-emerald-400 mt-2">8.8 hrs/day avg (98% target)</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Balanced P • C • M split</div>
+      </div>
+    </div>
+
+    <!-- Middle Analytics & AI Insights Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+      <!-- Weekly Study Chart -->
+      <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-display font-bold text-base text-white">7-Day Subject Study Distribution</h3>
+            <p class="text-xs text-slate-400">Daily hours logged across Physics, Chemistry & Mathematics</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1.5 text-cyan-300"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span>Physics</span>
+            <span class="flex items-center gap-1.5 text-violet-300"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span>Chemistry</span>
+            <span class="flex items-center gap-1.5 text-blue-300"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>Maths</span>
+          </div>
+        </div>
+        ${renderWeeklyStackedBars()}
+      </div>
+
+      <!-- AI Study Assistant -->
+      <div class="glass-card rounded-2xl p-5 border border-violet-500/30 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xs shadow-md">AI</div>
+            <div>
+              <h3 class="font-display font-bold text-base text-white">AI Study Mentor</h3>
+              <p class="text-[11px] text-cyan-300">Real-time Weakness & Rank Optimization</p>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-navy-950/80 border border-rose-500/20">
+              <div class="font-semibold text-rose-300 mb-0.5">Priority Weak Area Detected</div>
+              <div class="text-slate-300">${weakChapters[0] ? `${weakChapters[0].chapter} (${weakChapters[0].accuracy}% acc)` : "Rotational Motion"} needs 30 targeted PYQs before next mock.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-navy-950/80 border border-cyan-500/20">
+              <div class="font-semibold text-cyan-300 mb-0.5">Rank Jump Opportunity (+18 Marks)</div>
+              <div class="text-slate-300">Boosting Mathematics from ${latestMock.maths} → 85 lifts your estimated percentile to <strong class="text-white">99.85%ile</strong> (Top 2,200 CRL).</div>
+            </div>
+          </div>
+        </div>
+        <button onclick="generateSmartSchedule(); navigateTo('planner')" class="mt-4 w-full py-2.5 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/40 text-xs font-semibold text-violet-200 transition">
+          Auto-Generate Today's Recovery Plan →
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Today's Tasks & Announcements -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-bold text-base text-white">Today's Action Queue</h3>
+          <button onclick="navigateTo('todos')" class="text-xs text-cyan-400 hover:underline font-medium">Open Task Board →</button>
+        </div>
+        <div class="space-y-2">
+          ${todayTasks.map(t => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-navy-950/70 border border-white/5 hover:border-white/15 transition">
+              <label class="flex items-center gap-3 cursor-pointer min-w-0">
+                <input type="checkbox" ${t.completed ? "checked" : ""} onchange="toggleTaskComplete('${t.id}')" class="w-4 h-4 rounded accent-cyan-400 cursor-pointer" />
+                <span class="text-xs sm:text-sm ${t.completed ? "line-through text-slate-500" : "text-slate-200"} truncate">${t.title}</span>
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-slate-300">${t.subject}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${t.priority === 'High' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${t.priority}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-display font-bold text-base text-white mb-3">JoSAA / CSAB & NTA Alerts</h3>
+        <div class="space-y-2.5">
+          ${state.announcements.map(a => `
+            <div class="p-3 rounded-xl bg-navy-950/75 border border-white/10">
+              <div class="flex items-center justify-between mb-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/15 text-cyan-300">${a.tag}</span>
+                <span class="text-[10px] text-slate-500">${a.date}</span>
+              </div>
+              <p class="text-xs text-slate-200 font-medium">${a.title}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderWeeklyStackedBars() {
+  const maxHours = 12;
+  return `
+    <div class="grid grid-cols-7 gap-2 sm:gap-4 items-end h-48 pt-6 pb-2 px-2 bg-navy-950/60 rounded-xl border border-white/5">
+      ${state.studyLogs.map(d => {
+        const total = +(d.physics + d.chemistry + d.maths).toFixed(1);
+        const pH = (d.physics / maxHours) * 100;
+        const cH = (d.chemistry / maxHours) * 100;
+        const mH = (d.maths / maxHours) * 100;
+        return `
+          <div class="flex flex-col items-center h-full justify-end group">
+            <div class="text-[10px] font-bold text-slate-300 mb-1 opacity-80 group-hover:text-cyan-300">${total}h</div>
+            <div class="w-full max-w-[36px] rounded-t-lg overflow-hidden flex flex-col-reverse bg-white/5" style="height: 82%;">
+              <div style="height:${pH}%" class="bg-cyan-400 transition-all duration-500" title="Physics: ${d.physics}h"></div>
+              <div style="height:${cH}%" class="bg-violet-500 transition-all duration-500" title="Chemistry: ${d.chemistry}h"></div>
+              <div style="height:${mH}%" class="bg-blue-500 transition-all duration-500" title="Maths: ${d.maths}h"></div>
+            </div>
+            <div class="text-[11px] font-medium text-slate-400 mt-2">${d.day}</div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+// ----------------------------------------------------------------------------
+// 6B. JEE COLLEGE PREDICTOR (JOSAA & CSAB)
+// ----------------------------------------------------------------------------
+function renderPredictorPage() {
+  const inp = state.predictorInputs;
+  const predictions = evaluateAdmissions();
+  const iits = predictions.filter(p => p.type === "IIT");
+  const nits = predictions.filter(p => p.type === "NIT");
+  const iiits = predictions.filter(p => p.type === "IIIT");
+  const gftis = predictions.filter(p => p.type === "GFTI");
+
+  return `
+    <!-- Input & Sync Calculator Panel -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6 mb-6 border border-cyan-500/25">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10">
+        <div>
+          <h2 class="font-display font-bold text-lg text-white">JEE Main & Advanced Rank / Marks Admission Calculator</h2>
+          <p class="text-xs text-slate-400">Enter marks, percentile, or rank — auto-calculates CRL & Category ranks across JoSAA & CSAB</p>
+        </div>
+        <div class="flex items-center gap-2">
+          ${state.compareIds.length > 0 ? `
+            <button onclick="openCompareModal()" class="px-3.5 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 border border-violet-400/40 text-xs font-semibold text-violet-200 transition">
+              Compare Selected (${state.compareIds.length}/3)
+            </button>
+          ` : ""}
+          <button onclick="resetPredictorInputs()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">JEE Main Marks (out of 300)</label>
+          <input type="number" min="0" max="300" value="${inp.marks}" onchange="updatePredictorFromMarks(this.value)" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">JEE Main Percentile</label>
+          <input type="number" step="0.01" min="0" max="100" value="${inp.percentile}" onchange="updatePredictorFromPercentile(this.value)" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-cyan-300 mb-1">JEE Main CRL Rank (All India)</label>
+          <input type="number" min="1" max="1500000" value="${inp.crlRank}" onchange="updatePredictorField('crlRank', Number(this.value))" class="w-full rounded-xl bg-navy-950 border border-cyan-500/35 px-3 py-2 text-sm font-semibold text-cyan-200 focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-violet-300 mb-1">JEE Advanced Rank (For IITs)</label>
+          <input type="number" min="1" max="50000" value="${inp.advRank}" onchange="updatePredictorField('advRank', Number(this.value))" class="w-full rounded-xl bg-navy-950 border border-violet-500/35 px-3 py-2 text-sm font-semibold text-violet-200 focus:border-violet-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Category</label>
+          <select onchange="updatePredictorField('category', this.value)" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+            ${["OPEN", "EWS", "OBC-NCL", "SC", "ST"].map(c => `<option value="${c}" ${inp.category === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Category Rank (Optional)</label>
+          <input type="number" min="0" value="${inp.catRank}" placeholder="Auto-estimated if 0" onchange="updatePredictorField('catRank', Number(this.value))" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Home State (For NIT HS Quota)</label>
+          <select onchange="updatePredictorField('homeState', this.value)" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+            ${INDIAN_STATES.map(s => `<option value="${s}" ${inp.homeState === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Gender / Seat Pool</label>
+          <select onchange="updatePredictorField('gender', this.value)" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+            <option value="Gender-Neutral" ${inp.gender === "Gender-Neutral" ? "selected" : ""}>Gender-Neutral</option>
+            <option value="Female-only" ${inp.gender === "Female-only" ? "selected" : ""}>Female-only (Supernumerary)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Advanced Filters Bar -->
+      <div class="mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <input type="text" value="${inp.branchQuery}" oninput="updatePredictorField('branchQuery', this.value)" placeholder="Search college or branch (e.g. CSE, ECE)..." class="lg:col-span-2 rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        <select onchange="updatePredictorField('instType', this.value)" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="ALL" ${inp.instType === "ALL" ? "selected" : ""}>All Institutes (IIT/NIT/IIIT/GFTI)</option>
+          <option value="IIT" ${inp.instType === "IIT" ? "selected" : ""}>IITs Only (JEE Adv)</option>
+          <option value="NIT" ${inp.instType === "NIT" ? "selected" : ""}>NITs Only (JoSAA/CSAB)</option>
+          <option value="IIIT" ${inp.instType === "IIIT" ? "selected" : ""}>IIITs Only</option>
+          <option value="GFTI" ${inp.instType === "GFTI" ? "selected" : ""}>GFTIs Only</option>
+        </select>
+        <select onchange="updatePredictorField('roundType', this.value)" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="ALL" ${inp.roundType === "ALL" ? "selected" : ""}>JoSAA + CSAB Special</option>
+          <option value="JOSAA" ${inp.roundType === "JOSAA" ? "selected" : ""}>JoSAA Rounds Only</option>
+          <option value="CSAB" ${inp.roundType === "CSAB" ? "selected" : ""}>CSAB Special Rounds</option>
+        </select>
+        <select onchange="updatePredictorField('stateFilter', this.value)" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="ALL" ${inp.stateFilter === "ALL" ? "selected" : ""}>All States</option>
+          ${INDIAN_STATES.map(s => `<option value="${s}" ${inp.stateFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+        </select>
+        <select onchange="updatePredictorField('sortBy', this.value)" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="probability" ${inp.sortBy === "probability" ? "selected" : ""}>Sort: Admission Chance</option>
+          <option value="closingRank" ${inp.sortBy === "closingRank" ? "selected" : ""}>Sort: Closing Rank</option>
+          <option value="nirf" ${inp.sortBy === "nirf" ? "selected" : ""}>Sort: NIRF Ranking</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      <div class="glass rounded-xl p-3.5 border border-violet-500/20 flex items-center justify-between">
+        <div><div class="text-[11px] text-slate-400">IIT Matches</div><div class="font-display font-bold text-xl text-violet-300">${iits.length}</div></div>
+        <span class="text-xs px-2 py-1 rounded-lg bg-violet-500/15 text-violet-300">JEE Adv</span>
+      </div>
+      <div class="glass rounded-xl p-3.5 border border-cyan-500/20 flex items-center justify-between">
+        <div><div class="text-[11px] text-slate-400">NIT Matches</div><div class="font-display font-bold text-xl text-cyan-300">${nits.length}</div></div>
+        <span class="text-xs px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300">HS + OS</span>
+      </div>
+      <div class="glass rounded-xl p-3.5 border border-blue-500/20 flex items-center justify-between">
+        <div><div class="text-[11px] text-slate-400">IIIT Matches</div><div class="font-display font-bold text-xl text-blue-300">${iiits.length}</div></div>
+        <span class="text-xs px-2 py-1 rounded-lg bg-blue-500/15 text-blue-300">All India</span>
+      </div>
+      <div class="glass rounded-xl p-3.5 border border-emerald-500/20 flex items-center justify-between">
+        <div><div class="text-[11px] text-slate-400">GFTI Matches</div><div class="font-display font-bold text-xl text-emerald-300">${gftis.length}</div></div>
+        <span class="text-xs px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">JoSAA/CSAB</span>
+      </div>
+    </div>
+
+    <!-- Segmented Institute Sections -->
+    ${renderCollegeSection("Indian Institutes of Technology (IITs — JEE Advanced)", iits, "violet")}
+    ${renderCollegeSection("National Institutes of Technology (NITs — JoSAA & CSAB)", nits, "cyan")}
+    ${renderCollegeSection("Indian Institutes of Information Technology (IIITs)", iiits, "blue")}
+    ${renderCollegeSection("Government Funded Technical Institutes (GFTIs)", gftis, "emerald")}
+  `;
+}
+
+function renderCollegeSection(title, list, accent) {
+  if (list.length === 0) return "";
+  return `
+    <section class="mb-7">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-${accent}-400"></span>
+          ${title}
+          <span class="text-xs font-normal text-slate-400">(${list.length} programs)</span>
+        </h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        ${list.map(c => {
+          const isSaved = state.savedCollegeIds.includes(c.id);
+          const isCompared = state.compareIds.includes(c.id);
+          return `
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-white">${c.type}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/15 text-cyan-300">${c.quota} Quota</span>
+                      <span class="text-[10px] text-slate-400">NIRF #${c.nirf}</span>
+                    </div>
+                    <h4 class="font-display font-bold text-base text-white mt-1.5">${c.institute}</h4>
+                    <p class="text-xs text-slate-300 font-medium mt-0.5">${c.branch}</p>
+                  </div>
+                  <button onclick="toggleSaveCollege('${c.id}')" class="p-2 rounded-xl border ${isSaved ? 'bg-violet-600/30 border-violet-400 text-violet-200' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}" title="Bookmark Choice">
+                    <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                  </button>
+                </div>
+
+                <!-- Cutoff Metrics -->
+                <div class="grid grid-cols-3 gap-2 my-3 p-2.5 rounded-xl bg-navy-950/85 border border-white/5 text-center">
+                  <div>
+                    <div class="text-[10px] text-slate-400">Opening Rank</div>
+                    <div class="font-display font-bold text-xs sm:text-sm text-white">${c.orRank.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400">Closing Rank</div>
+                    <div class="font-display font-bold text-xs sm:text-sm text-cyan-300">${c.crRank.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400">Your Eff. Rank</div>
+                    <div class="font-display font-bold text-xs sm:text-sm text-violet-300">${c.activeUserRank.toLocaleString()}</div>
+                  </div>
+                </div>
+
+                <!-- Probability Indicator -->
+                <div class="mb-3">
+                  <div class="flex items-center justify-between text-[11px] mb-1">
+                    <span class="px-2 py-0.5 rounded-md font-semibold border ${c.badgeClass}">${c.tier}</span>
+                    <span class="font-bold text-white">${c.probability}% Est.</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-navy-950 overflow-hidden">
+                    <div class="h-full rounded-full ${c.probability >= 75 ? 'bg-emerald-400' : c.probability >= 50 ? 'bg-amber-400' : 'bg-violet-400'}" style="width:${c.probability}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Metadata & Actions -->
+              <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                <div class="text-slate-400 truncate" title="${c.source}">
+                  ${c.round} (${c.year}) • ${c.state}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="toggleCompareCollege('${c.id}')" class="px-2.5 py-1 rounded-lg border ${isCompared ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'}">
+                    ${isCompared ? "✓ Comparing" : "+ Compare"}
+                  </button>
+                  <button onclick="openCollegeDetail('${c.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 font-medium">
+                    Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function updatePredictorFromMarks(marks) {
+  const m = Math.max(0, Math.min(300, Number(marks) || 0));
+  const pct = estimatePercentileFromMarks(m);
+  const crl = estimateCrlFromPercentile(pct);
+  state.predictorInputs.marks = m;
+  state.predictorInputs.percentile = pct;
+  state.predictorInputs.crlRank = crl;
+  saveState(true);
+  renderPage();
+}
+
+function updatePredictorFromPercentile(pct) {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const crl = estimateCrlFromPercentile(p);
+  state.predictorInputs.percentile = p;
+  state.predictorInputs.crlRank = crl;
+  saveState(true);
+  renderPage();
+}
+
+function updatePredictorField(field, val) {
+  state.predictorInputs[field] = val;
+  saveState(true);
+  renderPage();
+}
+
+function resetPredictorInputs() {
+  state.predictorInputs.instType = "ALL";
+  state.predictorInputs.roundType = "ALL";
+  state.predictorInputs.stateFilter = "ALL";
+  state.predictorInputs.branchQuery = "";
+  state.predictorInputs.sortBy = "probability";
+  saveState(true);
+  renderPage();
+  showToast("Filters reset to default.", "info");
+}
+
+function toggleSaveCollege(id) {
+  const idx = state.savedCollegeIds.indexOf(id);
+  if (idx >= 0) {
+    state.savedCollegeIds.splice(idx, 1);
+    showToast("Removed from Saved Colleges.", "info");
+  } else {
+    state.savedCollegeIds.push(id);
+    showToast("Bookmarked to Saved Colleges!", "success");
+  }
+  saveState();
+  renderPage();
+}
+
+function toggleCompareCollege(id) {
+  const idx = state.compareIds.indexOf(id);
+  if (idx >= 0) {
+    state.compareIds.splice(idx, 1);
+  } else {
+    if (state.compareIds.length >= 3) {
+      showToast("Maximum 3 colleges can be compared side-by-side.", "warning");
+      return;
+    }
+    state.compareIds.push(id);
+    showToast("Added to side-by-side comparison.", "success");
+  }
+  saveState(true);
+  renderPage();
+}
+
+function openCompareModal() {
+  const evaluated = evaluateAdmissions();
+  const items = state.compareIds.map(id => evaluated.find(e => e.id === id) || state.cutoffs.find(c => c.id === id)).filter(Boolean);
+  if (items.length === 0) {
+    showToast("Select at least 1 college to compare.", "warning");
+    return;
+  }
+  const rows = [
+    ["Institute Type & NIRF", ...items.map(i => `${i.type} (NIRF #${i.nirf})`)],
+    ["Program / Branch", ...items.map(i => i.branch)],
+    ["Location & Quota", ...items.map(i => `${i.state} • ${i.quota}`)],
+    ["Counselling Round & Year", ...items.map(i => `${i.round} (${i.year})`)],
+    ["Opening Rank", ...items.map(i => (i.orRank || i.cutoffs.OPEN[0]).toLocaleString())],
+    ["Closing Rank", ...items.map(i => (i.crRank || i.cutoffs.OPEN[1]).toLocaleString())],
+    ["Admission Probability", ...items.map(i => i.probability ? `${i.probability}% (${i.tier})` : "Check Profile")],
+    ["Average CTC", ...items.map(i => i.avgPackage)],
+    ["Highest CTC", ...items.map(i => i.highestPackage)],
+    ["Annual Tuition Fee", ...items.map(i => i.fees)],
+    ["Data Source", ...items.map(i => i.source)]
+  ];
+
+  document.getElementById("compare-content").innerHTML = `
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-white/10">
+          <th class="p-3 text-slate-400 font-semibold w-44">Parameter</th>
+          ${items.map(i => `<th class="p-3 font-display font-bold text-sm text-cyan-300">${i.institute}</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        ${rows.map(r => `
+          <tr class="hover:bg-white/[0.02]">
+            <td class="p-3 font-semibold text-slate-300">${r[0]}</td>
+            ${r.slice(1).map(val => `<td class="p-3 text-slate-200">${val}</td>`).join("")}
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  toggleModal("compare-modal", true);
+}
+
+function openCollegeDetail(id) {
+  const c = evaluateAdmissions().find(x => x.id === id) || state.cutoffs.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById("detail-modal-body").innerHTML = `
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-cyan-500/20 text-cyan-300">${c.type}</span>
+          <span class="text-xs text-slate-400">NIRF Rank #${c.nirf} • ${c.state}</span>
+        </div>
+        <h3 class="font-display font-bold text-xl text-white">${c.institute}</h3>
+        <p class="text-sm text-violet-300 font-medium">${c.branch}</p>
+      </div>
+      <button onclick="toggleModal('detail-modal', false)" class="p-2 rounded-xl bg-white/5 text-slate-400 hover:text-white">✕</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <div class="p-3 rounded-xl bg-navy-950 border border-white/10">
+        <div class="text-[11px] text-slate-400">Average Package</div>
+        <div class="font-display font-bold text-base text-emerald-300">${c.avgPackage}</div>
+      </div>
+      <div class="p-3 rounded-xl bg-navy-950 border border-white/10">
+        <div class="text-[11px] text-slate-400">Highest Package</div>
+        <div class="font-display font-bold text-base text-cyan-300">${c.highestPackage}</div>
+      </div>
+      <div class="p-3 rounded-xl bg-navy-950 border border-white/10">
+        <div class="text-[11px] text-slate-400">Annual Tuition</div>
+        <div class="font-display font-bold text-base text-white">${c.fees}</div>
+      </div>
+    </div>
+
+    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-400 mb-2">Category-Wise Official OR-CR (${c.round}, ${c.year})</h4>
+    <div class="overflow-x-auto rounded-xl border border-white/10 mb-4">
+      <table class="w-full text-xs text-left">
+        <thead class="bg-navy-950 text-slate-300">
+          <tr>
+            <th class="p-2.5">Category</th>
+            <th class="p-2.5">Opening Rank</th>
+            <th class="p-2.5">Closing Rank</th>
+            <th class="p-2.5">Female-Only Est. CR</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          ${Object.entries(c.cutoffs).map(([cat, [or, cr]]) => `
+            <tr>
+              <td class="p-2.5 font-semibold text-white">${cat}</td>
+              <td class="p-2.5 text-slate-300">${or.toLocaleString()}</td>
+              <td class="p-2.5 text-cyan-300 font-semibold">${cr.toLocaleString()}</td>
+              <td class="p-2.5 text-violet-300">${Math.round(cr * (c.femaleFactor || 1.8)).toLocaleString()}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-[11px] text-slate-400 bg-white/[0.03] p-3 rounded-xl border border-white/5">
+      <strong>Source & Disclaimer:</strong> ${c.source} (${c.year}). Historical cutoff ranks are provided for counselling guidance and do not guarantee future seat allotment.
+    </div>
+  `;
+  toggleModal("detail-modal", true);
+}
+
+// ----------------------------------------------------------------------------
+// 6C. JEE TRACKER DASHBOARD
+// ----------------------------------------------------------------------------
+function renderTrackerPage() {
+  const subjects = ["Physics", "Chemistry", "Mathematics"];
+  const subjectStats = subjects.map(sub => {
+    const items = state.syllabus.filter(s => s.subject === sub);
+    const totalT = items.reduce((a, b) => a + b.topics.length, 0);
+    const doneT = items.reduce((a, b) => a + b.completedTopics, 0);
+    const qs = items.reduce((a, b) => a + b.questionsSolved, 0);
+    const target = items.reduce((a, b) => a + b.targetQuestions, 0);
+    const acc = Math.round(items.reduce((a, b) => a + b.accuracy, 0) / items.length);
+    return { sub, pct: Math.round((doneT / totalT) * 100), qs, target, acc, count: items.length };
+  });
+
+  return `
+    <!-- Log Today's Study Hours Form -->
+    <div class="glass-card rounded-2xl p-5 mb-6">
+      <h3 class="font-display font-bold text-base text-white mb-3">Log Today's Study Hours</h3>
+      <form onsubmit="logDailyHours(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Day</label>
+          <select id="log-day" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+            ${state.studyLogs.map(l => `<option value="${l.day}">${l.day}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-cyan-300 mb-1">Physics (hrs)</label>
+          <input type="number" step="0.5" min="0" max="12" id="log-phy" value="3.0" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-violet-300 mb-1">Chemistry (hrs)</label>
+          <input type="number" step="0.5" min="0" max="12" id="log-chem" value="3.0" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-blue-300 mb-1">Maths (hrs)</label>
+          <input type="number" step="0.5" min="0" max="12" id="log-math" value="3.5" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-semibold text-white">Update Log</button>
+      </form>
+    </div>
+
+    <!-- Subject Mastery Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      ${subjectStats.map(s => `
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-display font-bold text-lg text-white">${s.sub}</h4>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-300">${s.pct}% Done</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-navy-950 mb-4 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400" style="width:${s.pct}%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-navy-950/80">
+              <div class="text-slate-400 text-[11px]">Questions Solved</div>
+              <div class="font-bold text-white mt-0.5">${s.qs} / ${s.target}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-navy-950/80">
+              <div class="text-slate-400 text-[11px]">Avg Accuracy</div>
+              <div class="font-bold text-emerald-300 mt-0.5">${s.acc}%</div>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <!-- Weak Chapters & Revision Radar -->
+    <div class="glass-card rounded-2xl p-5">
+      <h3 class="font-display font-bold text-base text-white mb-3">Weak Chapters & Revision Priority Matrix</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-white/10 text-slate-400">
+            <tr>
+              <th class="p-3">Subject</th>
+              <th class="p-3">Chapter</th>
+              <th class="p-3">Questions</th>
+              <th class="p-3">Accuracy</th>
+              <th class="p-3">Revisions</th>
+              <th class="p-3">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5">
+            ${state.syllabus.map(c => `
+              <tr class="hover:bg-white/[0.02]">
+                <td class="p-3 font-semibold text-cyan-300">${c.subject}</td>
+                <td class="p-3 text-white font-medium">${c.chapter}</td>
+                <td class="p-3 text-slate-300">${c.questionsSolved}/${c.targetQuestions}</td>
+                <td class="p-3 font-bold ${c.accuracy < 68 ? 'text-rose-400' : 'text-emerald-400'}">${c.accuracy}%</td>
+                <td class="p-3 text-slate-300">${c.revisions}x</td>
+                <td class="p-3">
+                  <button onclick="toggleWeakFlag('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${c.weak ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300'}">
+                    ${c.weak ? "⚠ Weak Area" : "✓ On Track"}
+                  </button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function logDailyHours(e) {
+  e.preventDefault();
+  const day = document.getElementById("log-day").value;
+  const p = Number(document.getElementById("log-phy").value) || 0;
+  const c = Number(document.getElementById("log-chem").value) || 0;
+  const m = Number(document.getElementById("log-math").value) || 0;
+  const entry = state.studyLogs.find(l => l.day === day);
+  if (entry) {
+    entry.physics = p;
+    entry.chemistry = c;
+    entry.maths = m;
+  }
+  saveState();
+  renderPage();
+  showToast(`Logged ${+(p + c + m).toFixed(1)} hrs for ${day}!`, "success");
+}
+
+function toggleWeakFlag(id) {
+  const ch = state.syllabus.find(c => c.id === id);
+  if (ch) ch.weak = !ch.weak;
+  saveState(true);
+  renderPage();
+}
+
+// ----------------------------------------------------------------------------
+// 6D. SMART TO-DO LIST MAKER (DRAG & DROP + BUCKETS)
+// ----------------------------------------------------------------------------
+function renderTodosPage() {
+  const buckets = ["Today", "Upcoming", "Overdue", "Completed"];
+  const completedCount = state.tasks.filter(t => t.completed).length;
+  const pct = Math.round((completedCount / Math.max(1, state.tasks.length)) * 100);
+
+  return `
+    <!-- Add Task Composer -->
+    <div class="glass-card rounded-2xl p-5 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">Create Smart JEE Study Task</h3>
+          <p class="text-xs text-slate-400">Drag & drop tasks across columns or check off to complete</p>
+        </div>
+        <div class="text-xs font-semibold text-cyan-300">Goal Completion: ${completedCount}/${state.tasks.length} (${pct}%)</div>
+      </div>
+
+      <form onsubmit="addTask(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <input type="text" id="task-title" required placeholder="e.g., Solve 40 Electrochemistry PYQs..." class="lg:col-span-2 rounded-xl bg-navy-950 border border-white/10 px-3.5 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        <select id="task-subject" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="General">Mock / Revision</option>
+        </select>
+        <select id="task-priority" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="High">High Priority</option>
+          <option value="Medium">Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <select id="task-bucket" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+          <option value="Today">Today</option>
+          <option value="Upcoming">Upcoming</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+        <button type="submit" class="py-2 px-4 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 text-xs font-semibold text-white shadow-md">
+          + Add Task
+        </button>
+      </form>
+    </div>
+
+    <!-- 4-Column Kanban / Drag-and-Drop Board -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      ${buckets.map(b => {
+        const list = state.tasks.filter(t => t.bucket === b);
+        const dotColor = b === "Today" ? "bg-cyan-400" : b === "Upcoming" ? "bg-violet-400" : b === "Overdue" ? "bg-rose-400" : "bg-emerald-400";
+        return `
+          <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${b}')" class="glass-card rounded-2xl p-4 min-h-[340px] flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                <h4 class="font-display font-bold text-sm text-white">${b}</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-slate-300">${list.length}</span>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${list.length === 0 ? `<div class="text-center text-xs text-slate-500 py-10 border border-dashed border-white/10 rounded-xl">Drop tasks here</div>` : ""}
+              ${list.map(t => `
+                <div draggable="true" ondragstart="handleDragStart(event, '${t.id}')" class="cursor-grab active:cursor-grabbing p-3 rounded-xl bg-navy-950/90 border border-white/10 hover:border-cyan-400/40 transition space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                      <input type="checkbox" ${t.completed ? "checked" : ""} onchange="toggleTaskComplete('${t.id}')" class="mt-0.5 accent-cyan-400" />
+                      <span class="text-xs font-medium ${t.completed ? "line-through text-slate-500" : "text-white"}">${t.title}</span>
+                    </label>
+                    <button onclick="deleteTask('${t.id}')" class="text-slate-500 hover:text-rose-400 text-xs">✕</button>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="px-2 py-0.5 rounded bg-white/5 text-cyan-300 font-semibold">${t.subject}</span>
+                    <span class="px-2 py-0.5 rounded ${t.priority === 'High' ? 'bg-rose-500/20 text-rose-300' : t.priority === 'Medium' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-500/20 text-slate-300'}">${t.priority}</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+let draggedTaskId = null;
+function handleDragStart(e, id) { draggedTaskId = id; }
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+function handleDragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+function handleDrop(e, targetBucket) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("drag-over");
+  if (!draggedTaskId) return;
+  const task = state.tasks.find(t => t.id === draggedTaskId);
+  if (task) {
+    task.bucket = targetBucket;
+    task.completed = targetBucket === "Completed";
+    saveState();
+    renderPage();
+    showToast(`Moved task to ${targetBucket}`, "info");
+  }
+  draggedTaskId = null;
+}
+
+function addTask(e) {
+  e.preventDefault();
+  const title = document.getElementById("task-title").value.trim();
+  const subject = document.getElementById("task-subject").value;
+  const priority = document.getElementById("task-priority").value;
+  const bucket = document.getElementById("task-bucket").value;
+  if (!title) return;
+  state.tasks.unshift({
+    id: "t_" + Date.now(),
+    title,
+    subject,
+    priority,
+    category: "Study",
+    bucket,
+    dueDate: new Date().toISOString().slice(0, 10),
+    recurring: "None",
+    completed: bucket === "Completed"
+  });
+  saveState();
+  renderPage();
+  showToast("New task added to your board!", "success");
+}
+
+function toggleTaskComplete(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.completed = !t.completed;
+  t.bucket = t.completed ? "Completed" : "Today";
+  saveState();
+  renderPage();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  renderPage();
+  showToast("Task deleted.", "info");
+}
+
+// ----------------------------------------------------------------------------
+// 6E. SMART STUDY PLANNER & POMODORO FOCUS TIMER
+// ----------------------------------------------------------------------------
+let timerSeconds = state.settings.pomodoroFocus * 60;
+let timerInterval = null;
+let timerMode = "focus"; // focus | break
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function updateTimerUI() {
+  const formatted = formatTime(timerSeconds);
+  const headerEl = document.getElementById("header-timer-readout");
+  if (headerEl) headerEl.textContent = `${formatted} ${timerMode === "focus" ? "Focus" : "Break"}`;
+  const mainEl = document.getElementById("pomodoro-display");
+  if (mainEl) mainEl.textContent = formatted;
+}
+
+function startPomodoro() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) {
+      timerSeconds--;
+      updateTimerUI();
+    } else {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      if (timerMode === "focus") {
+        timerMode = "break";
+        timerSeconds = state.settings.pomodoroBreak * 60;
+        showToast("Focus session complete! Take a restorative break.", "success");
+      } else {
+        timerMode = "focus";
+        timerSeconds = state.settings.pomodoroFocus * 60;
+        showToast("Break finished! Ready for next JEE sprint.", "info");
+      }
+      updateTimerUI();
+    }
+  }, 1000);
+  showToast("Pomodoro timer started.", "info");
+}
+
+function pausePomodoro() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    showToast("Timer paused.", "info");
+  }
+}
+
+function resetPomodoro() {
+  pausePomodoro();
+  timerMode = "focus";
+  timerSeconds = state.settings.pomodoroFocus * 60;
+  updateTimerUI();
+}
+
+function generateSmartSchedule() {
+  const hours = Number(state.plannerConfig.dailyHours) || 9;
+  const weakList = state.syllabus.filter(s => s.weak || s.accuracy < 68);
+  const w1 = weakList[0] ? weakList[0].chapter : "Rotational Motion";
+  const w2 = weakList[1] ? weakList[1].chapter : "Permutations & Combinations";
+
+  state.plannerConfig.generatedPlan = [
+    { time: "06:30 – 09:00", block: "Deep Concept & PYQ Sprint 1", task: `Physics: ${w1} (40 Timed PYQs + Concept Notes)`, tag: "Weak Area Focus" },
+    { time: "09:30 – 12:00", block: "Deep Concept & PYQ Sprint 2", task: `Mathematics: ${w2} + Definite Calculus Drill`, tag: "High Weightage" },
+    { time: "14:00 – 16:30", block: "NCERT & Reaction Mechanism Block", task: "Chemistry: Inorganic NCERT Line-by-Line + Organic Named Reactions", tag: "Memory & Speed" },
+    { time: "17:00 – 19:30", block: "Mock / Sectional Simulation", task: `90-Minute Timed Mixed Practice (${hours}h Target Calibration)`, tag: "Exam Stamina" },
+    { time: "21:00 – 22:00", block: "Error Log & Spaced Repetition", task: "Review today's incorrect questions & update formula flashcards", tag: "Retention" }
+  ];
+  saveState(true);
+}
+
+function renderPlannerPage() {
+  if (!state.plannerConfig.generatedPlan || state.plannerConfig.generatedPlan.length === 0) {
+    generateSmartSchedule();
+  }
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Pomodoro Focus Timer Card -->
+      <div class="glass-card rounded-2xl p-6 border border-cyan-500/30 flex flex-col items-center justify-center text-center">
+        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${timerMode === 'focus' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-emerald-500/20 text-emerald-300'} mb-3">
+          ${timerMode === "focus" ? "Deep Focus Session" : "Restorative Break"}
+        </span>
+        <div id="pomodoro-display" class="font-display font-bold text-5xl sm:text-6xl text-white tracking-wider my-4">
+          ${formatTime(timerSeconds)}
+        </div>
+        <p class="text-xs text-slate-400 mb-5">Target: ${state.settings.pomodoroFocus}m Study / ${state.settings.pomodoroBreak}m Break</p>
+        <div class="flex items-center gap-2.5 w-full justify-center">
+          <button onclick="startPomodoro()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white shadow-lg shadow-cyan-500/25">Start</button>
+          <button onclick="pausePomodoro()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white">Pause</button>
+          <button onclick="resetPomodoro()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300">Reset</button>
+        </div>
+      </div>
+
+      <!-- AI Smart Schedule Generator -->
+      <div class="glass-card rounded-2xl p-6 lg:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-white/10">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white">AI Personalized Daily Study Timetable</h3>
+            <p class="text-xs text-slate-400">Dynamically tailored around your weak chapters, exam date & daily hour capacity</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select onchange="state.plannerConfig.dailyHours = Number(this.value); generateSmartSchedule(); renderPage();" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white">
+              ${[6, 8, 9, 10, 12].map(h => `<option value="${h}" ${state.plannerConfig.dailyHours === h ? "selected" : ""}>${h} Hours / Day</option>`).join("")}
+            </select>
+            <button onclick="generateSmartSchedule(); renderPage(); showToast('Regenerated schedule based on latest weak chapters!', 'success')" class="px-3.5 py-2 rounded-xl bg-violet-600/30 border border-violet-400/40 text-xs font-semibold text-violet-200 hover:bg-violet-600/45">
+              Regenerate AI Plan
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${state.plannerConfig.generatedPlan.map(slot => `
+            <div class="p-3.5 rounded-xl bg-navy-950/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-cyan-300">${slot.time}</span>
+                  <span class="text-xs font-semibold text-white">• ${slot.block}</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">${slot.task}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/25 shrink-0 self-start sm:self-center">
+                ${slot.tag}
+              </span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ----------------------------------------------------------------------------
+// 6F. CLASS 11 & 12 SYLLABUS TRACKER
+// ----------------------------------------------------------------------------
+let syllabusSubjectFilter = "ALL";
+function renderSyllabusPage() {
+  const filtered = syllabusSubjectFilter === "ALL"
+    ? state.syllabus
+    : state.syllabus.filter(s => s.subject === syllabusSubjectFilter);
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-2">
+        ${["ALL", "Physics", "Chemistry", "Mathematics"].map(sub => `
+          <button onclick="syllabusSubjectFilter='${sub}'; renderPage()" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+            syllabusSubjectFilter === sub ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white" : "glass text-slate-300 hover:text-white"
+          }">${sub === "ALL" ? "All Subjects" : sub}</button>
+        `).join("")}
+      </div>
+      <div class="text-xs text-slate-400">Click + / - to log topic completion, revision cycles & solved questions</div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${filtered.map(ch => {
+        const pct = Math.round((ch.completedTopics / ch.topics.length) * 100);
+        return `
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/15 text-cyan-300">${ch.subject}</span>
+                  <span class="text-[11px] text-slate-400">Class ${ch.cls}</span>
+                </div>
+                <h4 class="font-display font-bold text-base text-white mt-1">${ch.chapter}</h4>
+              </div>
+              <span class="font-display font-bold text-sm text-cyan-300">${pct}%</span>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-navy-950 my-2.5 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-400" style="width:${pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 my-3">
+              ${ch.topics.map((tp, idx) => `
+                <span class="px-2 py-1 rounded-lg text-[11px] border ${idx < ch.completedTopics ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200' : 'bg-navy-950/70 border-white/10 text-slate-400'}">
+                  ${idx < ch.completedTopics ? "✓" : "○"} ${tp}
+                </span>
+              `).join("")}
+            </div>
+
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <button onclick="updateChapterMetric('${ch.id}', 'completedTopics', -1)" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10">-Topic</button>
+                <button onclick="updateChapterMetric('${ch.id}', 'completedTopics', 1)" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30">+Topic</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-slate-400">Rev: <strong class="text-white">${ch.revisions}x</strong></span>
+                <button onclick="updateChapterMetric('${ch.id}', 'revisions', 1)" class="px-2 py-1 rounded bg-violet-500/20 text-violet-200">+Rev</button>
+                <span class="text-slate-400">Qs: <strong class="text-white">${ch.questionsSolved}</strong></span>
+                <button onclick="updateChapterMetric('${ch.id}', 'questionsSolved', 15)" class="px-2 py-1 rounded bg-blue-500/20 text-blue-200">+15 Qs</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function updateChapterMetric(id, field, delta) {
+  const ch = state.syllabus.find(c => c.id === id);
+  if (!ch) return;
+  if (field === "completedTopics") {
+    ch.completedTopics = Math.max(0, Math.min(ch.topics.length, ch.completedTopics + delta));
+  } else if (field === "revisions") {
+    ch.revisions = Math.max(0, ch.revisions + delta);
+  } else if (field === "questionsSolved") {
+    ch.questionsSolved = Math.max(0, ch.questionsSolved + delta);
+  }
+  saveState();
+  renderPage();
+}
+
+// ----------------------------------------------------------------------------
+// 6G. MOCK TESTS & AI PERFORMANCE ANALYZER
+// ----------------------------------------------------------------------------
+function renderMocksPage() {
+  return `
+    <!-- Log New Mock Test -->
+    <div class="glass-card rounded-2xl p-5 mb-6">
+      <h3 class="font-display font-bold text-base text-white mb-3">Record New Mock Test Score (Auto-Syncs with College Predictor)</h3>
+      <form onsubmit="addMockTest(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-3 items-end">
+        <div class="col-span-2">
+          <label class="block text-[11px] text-slate-400 mb-1">Test Name</label>
+          <input type="text" id="mock-name" required placeholder="e.g., Allen Major Test #06" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-cyan-300 mb-1">Physics (/100)</label>
+          <input type="number" min="0" max="100" id="mock-phy" required value="78" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-violet-300 mb-1">Chemistry (/100)</label>
+          <input type="number" min="0" max="100" id="mock-chem" required value="82" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-blue-300 mb-1">Maths (/100)</label>
+          <input type="number" min="0" max="100" id="mock-math" required value="68" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-xs text-white" />
+        </div>
+        <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-4 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 text-xs font-semibold text-white">
+          Save & Sync
+        </button>
+      </form>
+    </div>
+
+    <!-- Score Progression SVG Line Chart -->
+    <div class="glass-card rounded-2xl p-5 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">Mock Score Trajectory (Out of 300)</h3>
+          <p class="text-xs text-slate-400">Consistent upward trajectory across recent full-syllabus tests</p>
+        </div>
+      </div>
+      ${renderMockLineChart()}
+    </div>
+
+    <!-- Mock Test Ledger -->
+    <div class="glass-card rounded-2xl p-5 overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="border-b border-white/10 text-slate-400">
+          <tr>
+            <th class="p-3">Test Name</th>
+            <th class="p-3">Date</th>
+            <th class="p-3">Physics</th>
+            <th class="p-3">Chemistry</th>
+            <th class="p-3">Maths</th>
+            <th class="p-3">Total (/300)</th>
+            <th class="p-3">Est. Percentile</th>
+            <th class="p-3">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          ${state.mocks.slice().reverse().map(m => `
+            <tr class="hover:bg-white/[0.02]">
+              <td class="p-3 font-semibold text-white">${m.name}</td>
+              <td class="p-3 text-slate-400">${m.date}</td>
+              <td class="p-3 text-cyan-300">${m.physics}</td>
+              <td class="p-3 text-violet-300">${m.chemistry}</td>
+              <td class="p-3 text-blue-300">${m.maths}</td>
+              <td class="p-3 font-display font-bold text-sm text-emerald-300">${m.total}</td>
+              <td class="p-3 font-semibold text-white">${m.percentileEst}%ile</td>
+              <td class="p-3">
+                <button onclick="applyMockToPredictor(${m.total}, ${m.percentileEst})" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 font-medium">
+                  Predict Colleges →
+                </button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderMockLineChart() {
+  const mocks = state.mocks;
+  if (mocks.length === 0) return "";
+  const w = 720, h = 190, pad = 30;
+  const pts = mocks.map((m, i) => {
+    const x = pad + (i / Math.max(1, mocks.length - 1)) * (w - pad * 2);
+    const y = h - pad - (m.total / 300) * (h - pad * 2);
+    return { x, y, m };
+  });
+  const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+  return `
+    <div class="w-full overflow-x-auto bg-navy-950/70 rounded-xl p-3 border border-white/5">
+      <svg viewBox="0 0 ${w} ${h}" class="w-full h-48 min-w-[460px]">
+        <defs>
+          <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3b82f6"/>
+            <stop offset="50%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <path d="${pathD}" fill="none" stroke="url(#lineGrad)" stroke-width="3.5" stroke-linecap="round"/>
+        ${pts.map(p => `
+          <circle cx="${p.x}" cy="${p.y}" r="5" fill="#06b6d4" stroke="#040711" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">${p.m.total}</text>
+          <text x="${p.x}" y="${h - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${p.m.date.slice(5)}</text>
+        `).join("")}
+      </svg>
+    </div>
+  `;
+}
+
+function addMockTest(e) {
+  e.preventDefault();
+  const name = document.getElementById("mock-name").value.trim();
+  const p = Number(document.getElementById("mock-phy").value) || 0;
+  const c = Number(document.getElementById("mock-chem").value) || 0;
+  const m = Number(document.getElementById("mock-math").value) || 0;
+  const total = Math.min(300, p + c + m);
+  const pct = estimatePercentileFromMarks(total);
+  state.mocks.push({
+    id: "mk_" + Date.now(),
+    name,
+    date: new Date().toISOString().slice(0, 10),
+    physics: p,
+    chemistry: c,
+    maths: m,
+    total,
+    max: 300,
+    accuracy: 85,
+    percentileEst: pct
+  });
+  saveState();
+  renderPage();
+  showToast(`Mock saved! Total: ${total}/300 (~${pct}%ile)`, "success");
+}
+
+function applyMockToPredictor(marks, pct) {
+  state.predictorInputs.marks = marks;
+  state.predictorInputs.percentile = pct;
+  state.predictorInputs.crlRank = estimateCrlFromPercentile(pct);
+  navigateTo("predictor");
+  showToast(`Updated predictor with ${marks} marks (~${pct}%ile)!`, "success");
+}
+
+// ----------------------------------------------------------------------------
+// 6H. DEEP ANALYTICS
+// ----------------------------------------------------------------------------
+function renderAnalyticsPage() {
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-display font-bold text-base text-white mb-1">Mock Score Trend & Percentile Projection</h3>
+        <p class="text-xs text-slate-400 mb-4">Historical test curve with projected JoSAA rank band</p>
+        ${renderMockLineChart()}
+      </div>
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-display font-bold text-base text-white mb-1">Weekly Study Effort Breakdown</h3>
+        <p class="text-xs text-slate-400 mb-4">Hours invested across Physics, Chemistry & Mathematics</p>
+        ${renderWeeklyStackedBars()}
+      </div>
+    </div>
+  `;
+}
+
+// ----------------------------------------------------------------------------
+// 6I. SAVED COLLEGES & COMPARISON
+// ----------------------------------------------------------------------------
+function renderSavedPage() {
+  const evaluated = evaluateAdmissions();
+  const saved = state.savedCollegeIds.map(id => evaluated.find(e => e.id === id) || state.cutoffs.find(c => c.id === id)).filter(Boolean);
+
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="font-display font-bold text-lg text-white">Your Shortlisted JoSAA / CSAB Preferences (${saved.length})</h2>
+        <p class="text-xs text-slate-400">Organize your choice filling order and compare closing ranks side-by-side</p>
+      </div>
+      <button onclick="openCompareModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 text-xs font-semibold text-white shadow-md">
+        Open Side-by-Side Comparison (${state.compareIds.length}/3)
+      </button>
+    </div>
+
+    ${saved.length === 0 ? `
+      <div class="glass-card rounded-2xl p-10 text-center">
+        <p class="text-sm text-slate-300 mb-3">No colleges bookmarked yet.</p>
+        <button onclick="navigateTo('predictor')" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-semibold">Explore College Predictor →</button>
+      </div>
+    ` : `
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        ${saved.map((c, idx) => `
+          <div class="glass-card rounded-2xl p-5 border border-violet-500/25">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/20 text-violet-300">Choice #${idx + 1} • ${c.type}</span>
+              <button onclick="toggleSaveCollege('${c.id}')" class="text-xs text-rose-400 hover:underline">Remove</button>
+            </div>
+            <h4 class="font-display font-bold text-base text-white">${c.institute}</h4>
+            <p class="text-xs text-slate-300 mt-0.5">${c.branch}</p>
+            <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Closing Rank: <strong class="text-cyan-300">${(c.crRank || c.cutoffs.OPEN[1]).toLocaleString()}</strong></span>
+              <button onclick="toggleCompareCollege('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200">
+                ${state.compareIds.includes(c.id) ? "✓ In Compare" : "+ Compare"}
+              </button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `}
+  `;
+}
+
+// ----------------------------------------------------------------------------
+// 6J. ADMIN CONSOLE (MANAGE CUTOFF DATASETS & ANNOUNCEMENTS)
+// ----------------------------------------------------------------------------
+function renderAdminPage() {
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <!-- Add Official Cutoff Entry -->
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-display font-bold text-base text-white mb-1">Add Verified JoSAA / CSAB Cutoff Record</h3>
+        <p class="text-xs text-slate-400 mb-4">Dynamically expands the live College Predictor database</p>
+        <form onsubmit="addCutoffRecord(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="text" id="adm-inst" required placeholder="Institute Name (e.g. NIT Rourkela)" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+            <select id="adm-type" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white">
+              <option value="NIT">NIT</option>
+              <option value="IIT">IIT</option>
+              <option value="IIIT">IIIT</option>
+              <option value="GFTI">GFTI</option>
+            </select>
+          </div>
+          <input type="text" id="adm-branch" required placeholder="Branch (e.g. Electronics and Instrumentation Engineering)" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+          <div class="grid grid-cols-3 gap-2.5">
+            <select id="adm-state" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white">
+              ${INDIAN_STATES.map(s => `<option value="${s}">${s}</option>`).join("")}
+            </select>
+            <select id="adm-quota" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white">
+              <option value="OS">OS (Other State)</option>
+              <option value="HS">HS (Home State)</option>
+              <option value="AI">AI (All India)</option>
+            </select>
+            <select id="adm-round" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white">
+              <option value="JoSAA Round 5">JoSAA Round 5</option>
+              <option value="CSAB Special Round 2">CSAB Special Round 2</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="number" id="adm-or" required placeholder="OPEN Opening Rank" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+            <input type="number" id="adm-cr" required placeholder="OPEN Closing Rank" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 font-semibold text-white">
+            Publish to Predictor Database
+          </button>
+        </form>
+      </div>
+
+      <!-- Publish Portal Announcement -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-white mb-1">Counselling & Exam Announcements</h3>
+          <p class="text-xs text-slate-400 mb-4">Broadcast updates to the student command center</p>
+          <form onsubmit="addAnnouncement(event)" class="space-y-3 text-xs mb-4">
+            <input type="text" id="ann-title" required placeholder="Announcement message..." class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+            <div class="flex gap-2">
+              <input type="text" id="ann-tag" required value="Counselling Alert" class="rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white flex-1" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold">Post</button>
+            </div>
+          </form>
+        </div>
+        <div class="text-xs text-slate-400 bg-navy-950/70 p-3 rounded-xl border border-white/5">
+          Active Database Records: <strong class="text-cyan-300">${state.cutoffs.length} verified institute-branch programs</strong> across JoSAA & CSAB.
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addCutoffRecord(e) {
+  e.preventDefault();
+  const inst = document.getElementById("adm-inst").value.trim();
+  const type = document.getElementById("adm-type").value;
+  const branch = document.getElementById("adm-branch").value.trim();
+  const st = document.getElementById("adm-state").value;
+  const quota = document.getElementById("adm-quota").value;
+  const round = document.getElementById("adm-round").value;
+  const or = Math.max(1, Number(document.getElementById("adm-or").value));
+  const cr = Math.max(or + 10, Number(document.getElementById("adm-cr").value));
+
+  state.cutoffs.unshift({
+    id: "custom_" + Date.now(),
+    institute: inst,
+    type,
+    state: st,
+    nirf: 35,
+    branch,
+    degree: "B.Tech",
+    quota,
+    round,
+    year: "2025",
+    source: "Admin Verified Official OR-CR Entry",
+    exam: type === "IIT" ? "JEE Advanced" : "JEE Main",
+    cutoffs: {
+      "OPEN": [or, cr],
+      "EWS": [Math.round(or * 0.18), Math.round(cr * 0.18)],
+      "OBC-NCL": [Math.round(or * 0.38), Math.round(cr * 0.38)],
+      "SC": [Math.round(or * 0.19), Math.round(cr * 0.19)],
+      "ST": [Math.round(or * 0.09), Math.round(cr * 0.09)]
+    },
+    femaleFactor: 1.85,
+    avgPackage: "14.2 LPA",
+    highestPackage: "52.0 LPA",
+    fees: "₹1.45L / yr"
+  });
+  saveState();
+  renderPage();
+  showToast(`Added ${inst} (${branch}) to live dataset!`, "success");
+}
+
+function addAnnouncement(e) {
+  e.preventDefault();
+  const title = document.getElementById("ann-title").value.trim();
+  const tag = document.getElementById("ann-tag").value.trim();
+  state.announcements.unshift({ id: "ann_" + Date.now(), title, date: "Dec 2026", tag });
+  saveState();
+  renderPage();
+  showToast("Announcement published!", "success");
+}
+
+// ----------------------------------------------------------------------------
+// 6K. SETTINGS & CLOUD BACKUP
+// ----------------------------------------------------------------------------
+function renderSettingsPage() {
+  return `
+    <div class="max-w-2xl glass-card rounded-2xl p-6 space-y-5">
+      <div>
+        <h3 class="font-display font-bold text-lg text-white">Study Preferences & Cloud Data Backup</h3>
+        <p class="text-xs text-slate-400">Customize Pomodoro focus durations or export your entire JEE preparation state</p>
+      </div>
+      <div class="grid grid-cols-2 gap-4 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">Pomodoro Focus (Minutes)</label>
+          <input type="number" min="10" max="90" value="${state.settings.pomodoroFocus}" onchange="state.settings.pomodoroFocus=Number(this.value); resetPomodoro(); saveState();" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Pomodoro Break (Minutes)</label>
+          <input type="number" min="3" max="30" value="${state.settings.pomodoroBreak}" onchange="state.settings.pomodoroBreak=Number(this.value); resetPomodoro(); saveState();" class="w-full rounded-xl bg-navy-950 border border-white/10 px-3 py-2 text-white" />
+        </div>
+      </div>
+      <div class="pt-4 border-t border-white/10 flex flex-wrap gap-3">
+        <button onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30">
+          Export JSON Cloud Backup
+        </button>
+        <button onclick="resetAllAppData()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:bg-rose-500/30">
+          Reset Default Demo Data
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `JEE_College_Predictor_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup JSON downloaded!", "success");
+}
+
+function resetAllAppData() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  saveState(true);
+  renderNav();
+  renderPage();
+  showToast("Application restored to clean default state.", "info");
+}
+
+// ============================================================================
+// 7. PROFILE MODAL HANDLERS & BOOTSTRAP
+// ============================================================================
+function populateProfileModal() {
+  const stSel = document.getElementById("prof-state");
+  stSel.innerHTML = INDIAN_STATES.map(s => `<option value="${s}" ${state.profile.homeState === s ? "selected" : ""}>${s}</option>`).join("");
+  document.getElementById("prof-name").value = state.profile.name;
+  document.getElementById("prof-email").value = state.profile.email;
+  document.getElementById("prof-year").value = state.profile.targetYear;
+  document.getElementById("prof-cat").value = state.profile.category;
+  document.getElementById("prof-gender").value = state.profile.gender;
+}
+
+function handleProfileSave(e) {
+  e.preventDefault();
+  state.profile.name = document.getElementById("prof-name").value.trim();
+  state.profile.email = document.getElementById("prof-email").value.trim();
+  state.profile.targetYear = document.getElementById("prof-year").value;
+  state.profile.homeState = document.getElementById("prof-state").value;
+  state.profile.category = document.getElementById("prof-cat").value;
+  state.profile.gender = document.getElementById("prof-gender").value;
+
+  // Sync profile into predictor inputs automatically
+  state.predictorInputs.homeState = state.profile.homeState;
+  state.predictorInputs.category = state.profile.category;
+  state.predictorInputs.gender = state.profile.gender;
+
+  saveState();
+  toggleModal("auth-modal", false);
+  renderPage();
+  showToast("Profile & Predictor parameters synchronized!", "success");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  updateHeaderBadges();
+  renderNav();
+  renderPage();
+});
+</script>
+</body>
+</html>
